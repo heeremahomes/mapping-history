@@ -65,7 +65,7 @@ PREFIX schema: <http://schema.org/>
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   async function runQuery(query, log) {
-    for (let attempt = 1; attempt <= 7; attempt++) {
+    for (let attempt = 1; attempt <= 5; attempt++) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 300000);
       try {
@@ -81,8 +81,8 @@ PREFIX schema: <http://schema.org/>
         return json.results.bindings;
       } catch (err) {
         log(`  attempt ${attempt} failed: ${err.message}`);
-        if (attempt === 7) throw err;
-        await sleep(15000 * attempt); // rate limits clear after a minute or two
+        if (attempt === 5) throw err;
+        await sleep((/429/.test(err.message) ? 45000 : 15000) * attempt); // rate limits clear after a minute or two
       } finally {
         clearTimeout(timer);
       }
@@ -115,18 +115,22 @@ PREFIX schema: <http://schema.org/>
     return start + 10;
   }
 
-  async function build({ log = console.log, only = null } = {}) {
+  async function build({ log = console.log, only = null, previous = null } = {}) {
     const thisYear = new Date().getFullYear();
     const seen = new Set();
     const types = [], typeIdx = new Map();
     const rows = [];
     const counts = {};
+    const failed = [];
+    const pauseMs = typeof process !== 'undefined' && process.env && process.env.CI ? 30000 : 8000;
     for (let ci = 0; ci < CATEGORIES.length; ci++) {
       const cat = CATEGORIES[ci];
       if (only && !only.includes(cat.key)) continue;
       log(`Querying ${cat.name}…`);
       const t0 = Date.now();
-      const bindings = await runQuery(queryFor(cat), log);
+      let bindings;
+      try { bindings = await runQuery(queryFor(cat), log); }
+      catch (err) { log(`  FAILED: ${err.message}`); counts[cat.key] = 'failed'; failed.push(cat.key); await sleep(pauseMs); continue; }
       let kept = 0;
       for (const b of bindings) {
         const qid = b.item && b.item.value.split('/').pop();
@@ -148,7 +152,26 @@ PREFIX schema: <http://schema.org/>
       }
       counts[cat.key] = kept;
       log(`  ${kept} kept of ${bindings.length} rows in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-      await sleep(8000); // be polite to the service
+      await sleep(pauseMs); // be polite to the service
+    }
+    // categories that failed this time keep their rows from the previous build
+    if (previous && failed.length) {
+      for (const key of failed) {
+        const ci = CATEGORIES.findIndex(c => c.key === key);
+        const oldCi = previous.manifest.categories.findIndex(c => c.key === key);
+        if (oldCi < 0) continue;
+        let n = 0;
+        for (const r of previous.rows) {
+          if (r[5] !== oldCi || seen.has('Q' + r[0])) continue;
+          const tname = previous.manifest.types[r[6]] || '';
+          if (!typeIdx.has(tname)) { typeIdx.set(tname, types.length); types.push(tname); }
+          seen.add('Q' + r[0]);
+          rows.push([r[0], r[1], r[2], r[3], r[4], ci, typeIdx.get(tname), r[7], r[8]]);
+          n++;
+        }
+        counts[key] = `${n} (kept from previous build)`;
+        log(`  ${CATEGORIES[ci].name}: kept ${n} rows from the previous build`);
+      }
     }
     // group into buckets, most notable first within each bucket
     const buckets = new Map();
@@ -172,7 +195,7 @@ PREFIX schema: <http://schema.org/>
       columns: ['qid', 'label', 'year', 'lat', 'lon', 'category', 'type', 'sitelinks', 'article (1 = same as label)'],
       buckets: files.map(f => ({ from: f.from, to: f.to, file: f.file, count: f.count }))
     };
-    return { manifest, files };
+    return { manifest, files, failed };
   }
 
   const api = { CATEGORIES, queryFor, runQuery, build, bucketOf, bucketEnd };

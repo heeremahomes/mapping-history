@@ -20,15 +20,16 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Build data from Wikidata
         run: node scripts/build-data.mjs
       - name: Commit updated data
+        if: always()
         run: |
           git config user.name "history-mapped-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
