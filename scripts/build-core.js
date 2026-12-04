@@ -1,0 +1,181 @@
+// History Mapped — dataset builder (shared core)
+// Pulls dated, mapped events from Wikidata through the QLever SPARQL service and
+// turns them into compact rows grouped into time buckets.
+// Runs in Node 18+ (GitHub Actions, via build-data.mjs) and in a browser (for testing).
+(function (root) {
+  'use strict';
+
+  const ENDPOINT = 'https://qlever.cs.uni-freiburg.de/api/wikidata';
+  const PREFIX = `PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+`;
+
+  // Categories, in priority order: an item that fits two categories goes in the first.
+  // minLinks = how many Wikipedia language editions must cover it (a measure of notability).
+  const CATEGORIES = [
+    { key: 'odd', name: 'Odd stories', minLinks: 1, kind: 'event',
+      roots: ['Q132821','Q3030513','Q318296','Q53706','Q598041','Q40728071','Q190084','Q44342','Q189349',
+              'Q191503','Q507850','Q56458151','Q511866','Q1756454','Q12890393','Q2401485','Q273182','Q2999003','Q132241'] },
+    { key: 'war', name: 'Wars & battles', minLinks: 2, kind: 'event',
+      roots: ['Q178561','Q188055','Q645883','Q3199915','Q124734','Q45382','Q177716','Q486775','Q10855380'] },
+    { key: 'disaster', name: 'Disasters', minLinks: 2, kind: 'event',
+      roots: ['Q3839081','Q8065','Q171558','Q168983','Q179057','Q44512','Q168247'] },
+    { key: 'politics', name: 'Politics & society', minLinks: 2, kind: 'event',
+      roots: ['Q131569','Q273120','Q124757','Q10931','Q2223653','Q3882219','Q49776','Q172754'] },
+    { key: 'people', name: 'Famous people born', minLinks: 35, kind: 'people' },
+    { key: 'building', name: 'Buildings & landmarks', minLinks: 9, kind: 'building' },
+    { key: 'place', name: 'Towns & cities founded', minLinks: 12, kind: 'place' }
+  ];
+
+  const LABELS = `
+  ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
+  OPTIONAL { ?typeItem rdfs:label ?tl . FILTER(LANG(?tl) = "en") }
+  OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }`;
+  const SELECT = `SELECT ?item (SAMPLE(?label) AS ?l) (SAMPLE(?coord) AS ?c) (MIN(?date) AS ?d) (SAMPLE(?sl) AS ?s) (SAMPLE(?tl) AS ?t) (SAMPLE(?article) AS ?a) WHERE {`;
+
+  function queryFor(cat) {
+    let body;
+    if (cat.kind === 'event') {
+      body = `VALUES ?root { ${cat.roots.map(q => 'wd:' + q).join(' ')} }
+  ?item wdt:P31 ?typeItem . ?typeItem wdt:P279* ?root .
+  ?item wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  ?item wdt:P585|wdt:P580 ?date .`;
+    } else if (cat.kind === 'people') {
+      body = `?item wdt:P31 wd:Q5 ; wdt:P569 ?date ; wikibase:sitelinks ?sl ; wdt:P19 ?place .
+  ?place wdt:P625 ?coord .
+  OPTIONAL { ?item wdt:P106 ?typeItem }`;
+    } else if (cat.kind === 'building') {
+      body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q811979 .
+  ?item wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  ?item wdt:P571|wdt:P1619 ?date .`;
+    } else {
+      body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q486972 .
+  ?item wdt:P625 ?coord ; wdt:P571 ?date ; wikibase:sitelinks ?sl .`;
+    }
+    return `${PREFIX}${SELECT}
+  ${body}
+  FILTER(?sl >= ${cat.minLinks})
+  ${LABELS}
+} GROUP BY ?item LIMIT 200000`;
+  }
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  async function runQuery(query, log) {
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 300000);
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/sparql-results+json' },
+          body: 'query=' + encodeURIComponent(query),
+          signal: ctrl.signal
+        });
+        if (res.status === 429 || res.status >= 500) throw new Error('HTTP ' + res.status);
+        if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()).slice(0, 300));
+        const json = await res.json();
+        return json.results.bindings;
+      } catch (err) {
+        log(`  attempt ${attempt} failed: ${err.message}`);
+        if (attempt === 5) throw err;
+        await sleep(5000 * attempt);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+
+  const yearOf = s => { const m = /^(-?\d+)-/.exec(s || ''); return m ? parseInt(m[1], 10) : null; };
+  function pointOf(s) {
+    if (!s || s.trim().startsWith('<')) return null; // coordinates on the Moon, Mars, …
+    const m = /point\(\s*([-\d.eE]+)\s+([-\d.eE]+)\s*\)/i.exec(s);
+    if (!m) return null;
+    const lon = +m[1], lat = +m[2];
+    return (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) ? { lat, lon } : null;
+  }
+  const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
+
+  // Time buckets: coarse for ancient times, fine for recent decades.
+  function bucketOf(y) {
+    if (y < -500) return Math.floor(y / 500) * 500;
+    if (y < 1000) return Math.floor(y / 100) * 100;
+    if (y < 1500) return Math.floor(y / 50) * 50;
+    if (y < 1800) return Math.floor(y / 25) * 25;
+    return Math.floor(y / 10) * 10;
+  }
+  function bucketEnd(start) {
+    if (start < -500) return start + 500;
+    if (start < 1000) return start + 100;
+    if (start < 1500) return start + 50;
+    if (start < 1800) return start + 25;
+    return start + 10;
+  }
+
+  async function build({ log = console.log, only = null } = {}) {
+    const thisYear = new Date().getFullYear();
+    const seen = new Set();
+    const types = [], typeIdx = new Map();
+    const rows = [];
+    const counts = {};
+    for (let ci = 0; ci < CATEGORIES.length; ci++) {
+      const cat = CATEGORIES[ci];
+      if (only && !only.includes(cat.key)) continue;
+      log(`Querying ${cat.name}…`);
+      const t0 = Date.now();
+      const bindings = await runQuery(queryFor(cat), log);
+      let kept = 0;
+      for (const b of bindings) {
+        const qid = b.item && b.item.value.split('/').pop();
+        if (!qid || seen.has(qid)) continue;
+        const y = yearOf(b.d && b.d.value);
+        const p = pointOf(b.c && b.c.value);
+        const label = b.l && b.l.value;
+        if (y === null || !p || !label || y < -3000 || y > thisYear || /^Q\d+$/.test(label)) continue;
+        seen.add(qid);
+        const tname = (b.t && b.t.value) || '';
+        if (!typeIdx.has(tname)) { typeIdx.set(tname, types.length); types.push(tname); }
+        let art = 0;
+        if (b.a && b.a.value) {
+          const title = decodeURIComponent(b.a.value.split('/wiki/')[1] || '').replace(/_/g, ' ');
+          art = title === label ? 1 : title;
+        }
+        rows.push([+qid.slice(1), label, y, round(p.lat, 4), round(p.lon, 4), ci, typeIdx.get(tname), +(b.s ? b.s.value : 0), art]);
+        kept++;
+      }
+      counts[cat.key] = kept;
+      log(`  ${kept} kept of ${bindings.length} rows in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+      await sleep(3000); // be polite to the service
+    }
+    // group into buckets, most notable first within each bucket
+    const buckets = new Map();
+    for (const r of rows) {
+      const k = bucketOf(r[2]);
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(r);
+    }
+    const files = [];
+    for (const [start, list] of [...buckets.entries()].sort((a, b) => a[0] - b[0])) {
+      list.sort((a, b) => b[7] - a[7]);
+      files.push({ from: start, to: bucketEnd(start), file: `e/${start}.json`, count: list.length, rows: list });
+    }
+    const manifest = {
+      built: new Date().toISOString(),
+      source: 'Wikidata via QLever',
+      total: rows.length,
+      counts,
+      categories: CATEGORIES.map(c => ({ key: c.key, name: c.name })),
+      types,
+      columns: ['qid', 'label', 'year', 'lat', 'lon', 'category', 'type', 'sitelinks', 'article (1 = same as label)'],
+      buckets: files.map(f => ({ from: f.from, to: f.to, file: f.file, count: f.count }))
+    };
+    return { manifest, files };
+  }
+
+  const api = { CATEGORIES, queryFor, runQuery, build, bucketOf, bucketEnd };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.HMBuild = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
