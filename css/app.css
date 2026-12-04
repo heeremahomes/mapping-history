@@ -83,4 +83,4 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
   .timeline{grid-column:1;grid-row:3}
   .legend{margin-left:0}
 }
-@media(max-width:560px){.ticks span:nth-child(even){display:none}.timeline{grid-template-columns:auto minmax(0,1fr)}.win{grid-column:1/-1}}
+@media(max-width:560px){.timeline{grid-template-columns:auto minmax(0,1fr)}.win{grid-column:1/-1}}

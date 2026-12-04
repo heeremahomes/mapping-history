@@ -235,7 +235,14 @@ $('searchForm').onsubmit = async ev => {
 
 // ---- timeline ------------------------------------------------------------------
 const slider = $('slider');
-$('ticks').innerHTML = [-3000,-1000,0,1000,1500,1800,1900,1950,2000].map(y => `<span style="left:${toVal(y)/10}%">${y < 0 ? (-y) + ' BCE' : y}</span>`).join('');
+const TICKS = [-3000,-1000,0,1000,1500,1800,1900,1950,2000];
+function drawTicks(){ // only show labels that have room, so they never overlap
+  const W = $('ticks').clientWidth || 600; let last = -1e9; const out = [];
+  for (const y of TICKS){ const x = toVal(y) / 1000 * W; if (x - last < 58) continue; last = x;
+    out.push(`<span style="left:${toVal(y)/10}%">${y < 0 ? (-y) + ' BCE' : y}</span>`); }
+  $('ticks').innerHTML = out.join('');
+}
+drawTicks(); new ResizeObserver(drawTicks).observe($('ticks'));
 function syncYear(){ slider.value = toVal(year); $('yearInput').value = year; $('yearBig').textContent = fmtY(year); }
 slider.oninput = () => { year = Math.min(TODAY, toYear(+slider.value)); $('yearInput').value = year; refresh(); fetchWiki(); };
 $('yearInput').onchange = () => { const v = parseInt($('yearInput').value, 10); if (isNaN(v)) return; year = Math.max(-3000, Math.min(TODAY, v)); syncYear(); refresh(); fetchWiki(); };
