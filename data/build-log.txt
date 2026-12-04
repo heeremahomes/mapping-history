@@ -1,0 +1,26 @@
+Build started 2026-12-04T04:49:54.670Z
+No previous build found.
+Querying Odd stories…
+  6634 kept of 6639 rows in 10.5s
+Querying Wars & battles…
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 500
+  attempt 3 failed: HTTP 429
+  10712 kept of 11990 rows in 223.1s
+Querying Disasters…
+  2422 kept of 7493 rows in 8.9s
+Querying Politics & society…
+  513 kept of 1753 rows in 4.5s
+Querying Famous people born…
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
+  attempt 3 failed: HTTP 429
+  attempt 4 failed: HTTP 429
+  attempt 5 failed: HTTP 429
+  FAILED: HTTP 429
+Querying Buildings & landmarks…
+  25505 kept of 25553 rows in 13.3s
+Querying Towns & cities founded…
+  24585 kept of 25074 rows in 4.4s
+Wrote 70371 events in 65 files (5.0 MB).
+By category: {"odd":6634,"war":10712,"disaster":2422,"politics":513,"people":"failed","building":25505,"place":24585}
