@@ -16,6 +16,8 @@ PREFIX schema: <http://schema.org/>
   // Categories, in priority order: an item that fits two categories goes in the first.
   // minLinks = how many Wikipedia language editions must cover it (a measure of notability).
   const CATEGORIES = [
+    { key: 'people', name: 'Famous people born', minLinks: 35, kind: 'people',
+      slices: [[-3000, 1499], [1500, 1699], [1700, 1799], [1800, 1849], [1850, 1879], [1880, 1909], [1910, 1939], [1940, 1969], [1970, 2026]] },
     { key: 'odd', name: 'Odd stories', minLinks: 1, kind: 'event',
       roots: ['Q132821','Q3030513','Q318296','Q53706','Q598041','Q40728071','Q190084','Q44342','Q189349',
               'Q191503','Q507850','Q56458151','Q511866','Q1756454','Q12890393','Q2401485','Q273182','Q2999003','Q132241'] },
@@ -25,7 +27,6 @@ PREFIX schema: <http://schema.org/>
       roots: ['Q3839081','Q8065','Q171558','Q168983','Q179057','Q44512','Q168247'] },
     { key: 'politics', name: 'Politics & society', minLinks: 2, kind: 'event',
       roots: ['Q131569','Q273120','Q124757','Q10931','Q2223653','Q3882219','Q49776','Q172754'] },
-    { key: 'people', name: 'Famous people born', minLinks: 35, kind: 'people' },
     { key: 'building', name: 'Buildings & landmarks', minLinks: 9, kind: 'building' },
     { key: 'place', name: 'Towns & cities founded', minLinks: 12, kind: 'place' }
   ];
@@ -36,17 +37,24 @@ PREFIX schema: <http://schema.org/>
   OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }`;
   const SELECT = `SELECT ?item (SAMPLE(?label) AS ?l) (SAMPLE(?coord) AS ?c) (MIN(?date) AS ?d) (SAMPLE(?sl) AS ?s) (SAMPLE(?tl) AS ?t) (SAMPLE(?article) AS ?a) WHERE {`;
 
-  function queryFor(cat) {
+  function queryFor(cat, slice) {
+    if (cat.kind === 'people') {
+      // People are queried without grouping: it is many times faster on QLever.
+      return `${PREFIX}SELECT ?item (?label AS ?l) (?coord AS ?c) (?date AS ?d) (?sl AS ?s) (?article AS ?a) WHERE {
+  ?item wdt:P31 wd:Q5 ; wikibase:sitelinks ?sl . FILTER(?sl >= ${cat.minLinks})
+  ?item wdt:P569 ?date .
+  ${slice ? `FILTER(YEAR(?date) >= ${slice[0]} && YEAR(?date) <= ${slice[1]})` : ''}
+  ?item wdt:P19 ?place . ?place wdt:P625 ?coord .
+  ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
+  OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }
+}`;
+    }
     let body;
     if (cat.kind === 'event') {
       body = `VALUES ?root { ${cat.roots.map(q => 'wd:' + q).join(' ')} }
   ?item wdt:P31 ?typeItem . ?typeItem wdt:P279* ?root .
   ?item wdt:P625 ?coord ; wikibase:sitelinks ?sl .
   ?item wdt:P585|wdt:P580 ?date .`;
-    } else if (cat.kind === 'people') {
-      body = `?item wdt:P31 wd:Q5 ; wdt:P569 ?date ; wikibase:sitelinks ?sl ; wdt:P19 ?place .
-  ?place wdt:P625 ?coord .
-  OPTIONAL { ?item wdt:P106 ?typeItem }`;
     } else if (cat.kind === 'building') {
       body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q811979 .
   ?item wdt:P625 ?coord ; wikibase:sitelinks ?sl .
@@ -129,7 +137,17 @@ PREFIX schema: <http://schema.org/>
       log(`Querying ${cat.name}…`);
       const t0 = Date.now();
       let bindings;
-      try { bindings = await runQuery(queryFor(cat), log); }
+      try {
+        if (cat.slices) {
+          bindings = [];
+          for (const sl of cat.slices) {
+            const part = await runQuery(queryFor(cat, sl), log);
+            log(`  ${sl[0]}–${sl[1]}: ${part.length} rows`);
+            bindings.push(...part);
+            await sleep(pauseMs);
+          }
+        } else bindings = await runQuery(queryFor(cat), log);
+      }
       catch (err) { log(`  FAILED: ${err.message}`); counts[cat.key] = 'failed'; failed.push(cat.key); await sleep(pauseMs); continue; }
       let kept = 0;
       for (const b of bindings) {
@@ -137,7 +155,8 @@ PREFIX schema: <http://schema.org/>
         if (!qid || seen.has(qid)) continue;
         const y = yearOf(b.d && b.d.value);
         const p = pointOf(b.c && b.c.value);
-        const label = b.l && b.l.value;
+        let label = b.l && b.l.value;
+        if (cat.kind === 'people' && b.a && b.a.value) label = decodeURIComponent(b.a.value.split('/wiki/')[1] || '').replace(/_/g, ' ') || label;
         if (y === null || !p || !label || y < -3000 || y > thisYear || /^Q\d+$/.test(label)) continue;
         seen.add(qid);
         const tname = (b.t && b.t.value) || '';
