@@ -2,6 +2,8 @@
 // Everything lives inside one function so every browser (Safari included) scopes it the same way.
 (function(){
 'use strict';
+const trace = window.HM_trace || function(){};
+trace('app.js start');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -43,6 +45,7 @@ function vis(e){ // 0 = hidden, 1 = right on the year, fades with distance
 // ---- map ------------------------------------------------------------------
 const STYLES = ['https://tiles.openfreemap.org/styles/liberty', 'https://demotiles.maplibre.org/style.json'];
 let styleIdx = 0;
+trace('creating map');
 const map = new maplibregl.Map({
   container: 'map', style: STYLES[0],
   center: [-40, 35], zoom: 1.8, attributionControl: {compact: true}
@@ -64,7 +67,9 @@ setTimeout(() => { if (!map.loaded() && $('status').textContent === 'Loading map
   window.HM_notice && HM_notice('The map is taking a long time to load. Your connection may be slow, or something (a firewall or content blocker) may be blocking tiles.openfreemap.org.');
 } }, 20000);
 
+trace('map created');
 map.on('load', () => {
+  trace('map load event');
   map.addSource('ev', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   const color = ['match', ['get','trust'], 'ok', TRUST.ok.color, 'wiki', TRUST.wiki.color, 'q', TRUST.q.color, TRUST.st.color];
   map.addLayer({id:'ev-dots', type:'circle', source:'ev', paint:{
@@ -74,6 +79,7 @@ map.on('load', () => {
     'circle-stroke-width': ['case', ['==',['get','sel'],1], 3, ['==',['get','trust'],'st'], 3, 1.5],
     'circle-opacity': ['get','o'], 'circle-stroke-opacity': ['get','o']
   }, layout:{'circle-sort-key':['get','w']}});
+  trace('dots layer added');
   map.addLayer({id:'ev-labels', type:'symbol', source:'ev', minzoom: 9, layout:{
     'text-field':['get','t'], 'text-font':['Noto Sans Regular'], 'text-size':12,
     'text-offset':[0.9,0], 'text-anchor':'left', 'text-max-width':14, 'symbol-sort-key':['-',1,['get','w']]
@@ -92,11 +98,14 @@ map.on('load', () => {
     if (adding) openAdd(e.lngLat.lat, e.lngLat.lng);
   });
   map.on('moveend', () => { if (!sel && !adding) home(); fetchWiki(); });
+  trace('labels layer + handlers added');
   status('Map ready');
   refresh(); fetchWiki();
 });
 
+let refreshN = 0;
 function refresh(){
+  const rn = ++refreshN; if (rn <= 5) trace('refresh #' + rn + ' start');
   const maxSl = Math.max(50, ...wikiNotable.map(e => e.sl || 0));
   const feats = [];
   for (const e of allEvents()){
@@ -110,6 +119,7 @@ function refresh(){
   if (src) src.setData({type:'FeatureCollection', features:feats});
   $('yearBig').textContent = fmtY(year);
   if (!sel && !adding) home();
+  if (rn <= 5) trace('refresh #' + rn + ' done');
 }
 
 // ---- live data from Wikidata ----------------------------------------------
@@ -121,6 +131,7 @@ function fetchWiki(){
   timer = setTimeout(loadWiki, wait);
 }
 async function loadWiki(){
+  trace('loadWiki start');
   if (!map.loaded() && !map.getSource('ev')) return;
   lastFetch = Date.now();
   if (ctrl) ctrl.abort();
@@ -135,6 +146,7 @@ async function loadWiki(){
     jobs.push(Wikidata.inBox({w:r(b.getWest())-.25, s:Math.max(-85, r(b.getSouth())-.25), e:r(b.getEast())+.25, n:Math.min(85, r(b.getNorth())+.25)}, y0, y1, my.signal));
   }
   const [n, bx] = await Promise.allSettled(jobs);
+  trace('loadWiki answered');
   if (my.signal.aborted) return;           // a newer request replaced this one
   $('spinner').hidden = true;
   const failed = [n, bx].filter(x => x && x.status === 'rejected');
@@ -238,6 +250,7 @@ function openAdd(lat, lon){
 }
 
 // ---- legend ------------------------------------------------------------------
+trace('building legend');
 $('legend').innerHTML = Object.entries(TRUST).map(([k,v]) => `<button class="chip" data-k="${k}" aria-pressed="true">${dot(k)}${v.name}</button>`).join('');
 $('legend').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
   show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute('aria-pressed', show[b.dataset.k]); refresh(); };
@@ -276,7 +289,9 @@ function drawTicks(){ // only show labels that have room, so they never overlap
     out.push(`<span style="left:${toVal(y)/10}%">${y < 0 ? (-y) + ' BCE' : y}</span>`); }
   $('ticks').innerHTML = out.join('');
 }
+trace('drawing ticks');
 drawTicks(); new ResizeObserver(drawTicks).observe($('ticks'));
+trace('ticks done');
 function syncYear(){ slider.value = toVal(year); $('yearInput').value = year; $('yearBig').textContent = fmtY(year); }
 slider.oninput = () => { year = Math.min(TODAY, toYear(+slider.value)); $('yearInput').value = year; refresh(); fetchWiki(); };
 $('yearInput').onchange = () => { const v = parseInt($('yearInput').value, 10); if (isNaN(v)) return; year = Math.max(-3000, Math.min(TODAY, v)); syncYear(); refresh(); fetchWiki(); };
@@ -295,4 +310,5 @@ $('play').onclick = () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (adding) setAdding(false); else if (sel){ sel = null; refresh(); } } });
 
 syncYear();
+trace('app.js init finished');
 })();

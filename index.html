@@ -6,7 +6,7 @@
 <title>History Mapped</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
 <div class="app">
@@ -47,7 +47,7 @@
 <script>
 // ---- Boot: load everything in order, with fallbacks and clear messages ----
 (function(){
-  var VERSION = '5';                       // bump this on every release so browsers fetch fresh files
+  var VERSION = '6';                       // bump this on every release so browsers fetch fresh files
   var LIVE = 'https://heeremahomes.github.io/mapping-history/';
   var ML = '5.9.0';
   var CDNS = ['https://unpkg.com/maplibre-gl@' + ML + '/dist/', 'https://cdn.jsdelivr.net/npm/maplibre-gl@' + ML + '/dist/'];
@@ -58,6 +58,25 @@
     n.hidden = false; n.querySelector('.x').onclick = function(){ n.hidden = true; };
   }
   window.HM_notice = notice;
+
+  // ---- Debug trace: add ?debug to the address to see startup steps ----
+  var DEBUG = /[?&]debug/.test(location.search), trail = [], prevRun = null;
+  try { prevRun = localStorage.getItem('hm_trace'); } catch(_) {}
+  var box = null;
+  if (DEBUG){
+    box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99;max-width:460px;max-height:60vh;overflow:auto;background:#111;color:#9f9;font:12px/1.4 monospace;padding:10px;border-radius:8px;white-space:pre-wrap;margin:0';
+    document.body.appendChild(box);
+    if (prevRun) trail.push('PREVIOUS RUN LAST STEPS:\n' + prevRun + '\n----');
+  }
+  var t0 = Date.now(), recent = [];
+  window.HM_trace = function(step){
+    var line = ((Date.now() - t0) / 1000).toFixed(2) + 's ' + step;
+    recent.push(line); if (recent.length > 12) recent.shift();
+    try { localStorage.setItem('hm_trace', recent.join('\n')); } catch(_) {}
+    if (box){ trail.push(line); box.textContent = trail.join('\n') + '\n\n' + navigator.userAgent; }
+  };
+  HM_trace('boot start');
   function status(t){ var s = document.getElementById('status'); if (s) s.textContent = t; }
 
   // Opened as a file instead of the website: many browsers block parts of the page.
@@ -96,7 +115,7 @@
     var i = 0; (function next(){
       if (i >= files.length) return done();
       var s = document.createElement('script'); s.src = files[i++] + '?v=' + VERSION;
-      s.onload = next; s.onerror = function(){ status('Could not load part of the app.'); notice('Part of the app (' + s.src.split('/').pop().split('?')[0] + ') did not load. Check your internet connection and reload.', 'err'); };
+      s.onload = function(){ HM_trace('loaded ' + s.src.split('/').pop().split('?')[0]); next(); }; s.onerror = function(){ status('Could not load part of the app.'); notice('Part of the app (' + s.src.split('/').pop().split('?')[0] + ') did not load. Check your internet connection and reload.', 'err'); };
       document.body.appendChild(s); })();
   }
 
@@ -108,7 +127,8 @@
 
   loadCSS(CDNS.map(function(c){ return c + 'maplibre-gl.css'; }));
   loadScript(CDNS.map(function(c){ return c + 'maplibre-gl.js'; }), function(){
-    loadLocal(['js/curated.js', 'js/wikidata.js', 'js/store.js', 'js/app.js'], function(){});
+    HM_trace('map library loaded');
+    loadLocal(['js/curated.js', 'js/wikidata.js', 'js/store.js', 'js/app.js'], function(){ HM_trace('all scripts loaded'); });
   }, function(){
     status('Map can’t start');
     notice('The map library could not be downloaded. Check your internet connection, or whether an ad or content blocker is blocking unpkg.com and jsdelivr.net, then reload.', 'err');
