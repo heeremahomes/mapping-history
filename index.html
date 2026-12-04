@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>History Mapped</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.9.0/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <div class="app">
@@ -19,10 +18,13 @@
     <div class="legend" id="legend"></div>
   </header>
 
+  <div class="notice" id="notice" hidden></div>
+
   <main class="mapwrap">
     <div id="map"></div>
     <button class="addbtn" id="addBtn" aria-pressed="false">+ Add a memory</button>
     <div class="yearbig" id="yearBig"></div>
+    <div class="spinner" id="spinner" hidden>Loading events…</div>
   </main>
 
   <aside class="side" id="side" aria-live="polite"></aside>
@@ -43,16 +45,75 @@
 </div>
 
 <script>
-// Show any error in the status line instead of failing silently
-(function(){const say=t=>{const s=document.getElementById('status');if(s)s.textContent=t;};
- window.addEventListener('error',e=>{if(e.target&&e.target!==window&&(e.target.src||e.target.href)){say('Could not load: '+(e.target.src||e.target.href));return;}
-  say('Error: '+e.message+(e.filename?' ('+e.filename.split('/').pop()+' line '+e.lineno+')':''));},true);
- window.addEventListener('unhandledrejection',e=>say('Error: '+((e.reason&&e.reason.message)||e.reason)));})();
+// ---- Boot: load everything in order, with fallbacks and clear messages ----
+(function(){
+  var VERSION = '4';                       // bump this on every release so browsers fetch fresh files
+  var LIVE = 'https://heeremahomes.github.io/mapping-history/';
+  var ML = '5.9.0';
+  var CDNS = ['https://unpkg.com/maplibre-gl@' + ML + '/dist/', 'https://cdn.jsdelivr.net/npm/maplibre-gl@' + ML + '/dist/'];
+
+  function notice(html, kind){
+    var n = document.getElementById('notice');
+    n.className = 'notice ' + (kind || 'warn'); n.innerHTML = html + ' <button type="button" class="x" aria-label="Dismiss">×</button>';
+    n.hidden = false; n.querySelector('.x').onclick = function(){ n.hidden = true; };
+  }
+  window.HM_notice = notice;
+  function status(t){ var s = document.getElementById('status'); if (s) s.textContent = t; }
+
+  // Opened as a file instead of the website: many browsers block parts of the page.
+  if (location.protocol === 'file:'){
+    notice('You opened a saved copy of this page. Some browsers block parts of it that way. Use the website instead: <a href="' + LIVE + '">' + LIVE + '</a>');
+  }
+
+  // Report unexpected errors once, in plain words, without hiding the details.
+  var reported = false;
+  window.addEventListener('error', function(e){
+    if (e.target && e.target !== window) return;  // resource load errors are handled by the loader
+    if (reported) return; reported = true;
+    var msg = (e.message || 'Unknown error') + (e.filename ? ' (' + e.filename.split('/').pop().split('?')[0] + ' line ' + e.lineno + ')' : '');
+    notice('Something went wrong on this page. Try reloading. If it keeps happening, send Claude this: <code>' + msg.replace(/[<>&]/g, '') + '</code>', 'err');
+    console.error(e.error || msg);
+  });
+  window.addEventListener('unhandledrejection', function(e){ console.warn('Unhandled promise rejection', e.reason); });
+
+  function webglOK(){
+    try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch(_) { return false; }
+  }
+
+  function loadCSS(urls){ // first one that works wins
+    var i = 0; (function next(){ if (i >= urls.length) return;
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = urls[i++]; l.onerror = function(){ l.remove(); next(); };
+      document.head.insertBefore(l, document.head.firstChild); })();
+  }
+  function loadScript(urls, done, fail){
+    var i = 0; (function next(){
+      if (i >= urls.length) return fail();
+      var s = document.createElement('script'); s.src = urls[i++]; s.crossOrigin = 'anonymous';
+      s.onload = done; s.onerror = function(){ s.remove(); next(); };
+      document.body.appendChild(s); })();
+  }
+  function loadLocal(files, done){
+    var i = 0; (function next(){
+      if (i >= files.length) return done();
+      var s = document.createElement('script'); s.src = files[i++] + '?v=' + VERSION;
+      s.onload = next; s.onerror = function(){ status('Could not load part of the app.'); notice('Part of the app (' + s.src.split('/').pop().split('?')[0] + ') did not load. Check your internet connection and reload.', 'err'); };
+      document.body.appendChild(s); })();
+  }
+
+  if (!webglOK()){
+    status('Map can’t start');
+    notice('Your browser has graphics acceleration (WebGL) turned off or unavailable, and the map needs it. Try another browser such as Chrome, Safari or Firefox, or turn on hardware acceleration in your browser settings.', 'err');
+    return;
+  }
+
+  loadCSS(CDNS.map(function(c){ return c + 'maplibre-gl.css'; }));
+  loadScript(CDNS.map(function(c){ return c + 'maplibre-gl.js'; }), function(){
+    loadLocal(['js/curated.js', 'js/wikidata.js', 'js/store.js', 'js/app.js'], function(){});
+  }, function(){
+    status('Map can’t start');
+    notice('The map library could not be downloaded. Check your internet connection, or whether an ad or content blocker is blocking unpkg.com and jsdelivr.net, then reload.', 'err');
+  });
+})();
 </script>
-<script src="https://unpkg.com/maplibre-gl@5.9.0/dist/maplibre-gl.js" crossorigin="anonymous"></script>
-<script src="js/curated.js"></script>
-<script src="js/wikidata.js"></script>
-<script src="js/store.js"></script>
-<script src="js/app.js"></script>
 </body>
 </html>

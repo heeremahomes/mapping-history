@@ -4,7 +4,13 @@ A map of the world with history built in. Scroll the map, slide through the year
 
 ## How to open it
 
-Double-click `index.html`. It opens in your browser. You need an internet connection, because the map and the live events load from the web.
+Go to **https://heeremahomes.github.io/mapping-history/**
+
+Don't open `index.html` from a downloaded copy: some browsers block parts of the page when it's opened as a file. Every change saved to this repository publishes to that address within a minute or two.
+
+## Releasing a change
+
+Bump `VERSION` in `index.html` and the `?v=` on the stylesheet link, so browsers fetch the new files instead of old cached copies.
 
 ## What's in it now
 

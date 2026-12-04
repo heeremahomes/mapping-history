@@ -19,16 +19,42 @@
   function yearOf(s){ const m = /^(-?\d+)-/.exec(s); return m ? parseInt(m[1], 10) : null; }
   function pointOf(s){ const m = /Point\(([-\d.eE]+) ([-\d.eE]+)\)/.exec(s); return m ? {lon:+m[1], lat:+m[2]} : null; }
 
+  // fetch with a time limit, retrying once on overload or network trouble
+  async function fetchJSON(url, signal, ms){
+    for (let attempt = 0; attempt < 2; attempt++){
+      const ctrl = new AbortController();
+      const onAbort = () => ctrl.abort();
+      if (signal){ if (signal.aborted) throw new DOMException('Aborted', 'AbortError'); signal.addEventListener('abort', onAbort, {once:true}); }
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, {headers:{Accept:'application/sparql-results+json'}, signal: ctrl.signal});
+        if (res.status === 429 || res.status >= 500){
+          if (attempt === 0){ await new Promise(r => setTimeout(r, res.status === 429 ? 4000 : 1500)); continue; }
+          throw new Error('Wikidata is busy (' + res.status + ')');
+        }
+        if (!res.ok) throw new Error('Wikidata answered ' + res.status);
+        return await res.json();
+      } catch (err){
+        if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        if (attempt === 0 && err.name !== 'AbortError'){ await new Promise(r => setTimeout(r, 1500)); continue; }
+        if (err.name === 'AbortError') throw new Error('Wikidata took too long to answer');
+        throw err;
+      } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onAbort);
+      }
+    }
+  }
+
   async function run(query, signal){
     if (cache.has(query)) return cache.get(query);
     const url = ENDPOINT + '?format=json&query=' + encodeURIComponent(query);
-    const res = await fetch(url, {headers:{Accept:'application/sparql-results+json'}, signal});
-    if (!res.ok) throw new Error('Wikidata answered ' + res.status);
-    const json = await res.json();
+    const json = await fetchJSON(url, signal, 30000);
     const rows = json.results.bindings;
     // one entry per item: keep the earliest date, prefer an exact event date
     const byId = new Map();
     for (const r of rows){
+      if (!r.item || !r.coord || !r.date) continue;
       const qid = r.item.value.split('/').pop();
       const p = pointOf(r.coord.value); const y = yearOf(r.date.value);
       if (!p || y === null) continue;
@@ -47,6 +73,7 @@
     // drop items whose label is just the Q-number (no English name)
     const out = [...byId.values()].filter(e => !/^Q\d+$/.test(e.t));
     cache.set(query, out);
+    if (cache.size > 200) cache.delete(cache.keys().next().value);
     return out;
   }
 
@@ -93,7 +120,8 @@
     if (!title) return null;
     const key = 'sum:' + title;
     if (cache.has(key)) return cache.get(key);
-    const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+    const ctrl = new AbortController(); const tm = setTimeout(() => ctrl.abort(), 10000);
+    const res = await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title), {signal: ctrl.signal}).finally(() => clearTimeout(tm));
     if (!res.ok) return null;
     const j = await res.json();
     const out = {text: j.extract || '', img: j.thumbnail ? j.thumbnail.source : null};

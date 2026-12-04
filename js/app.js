@@ -1,5 +1,5 @@
 // History Mapped — main app
-try {
+{
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -39,17 +39,30 @@ function vis(e){ // 0 = hidden, 1 = right on the year, fades with distance
 }
 
 // ---- map ------------------------------------------------------------------
+const STYLES = ['https://tiles.openfreemap.org/styles/liberty', 'https://demotiles.maplibre.org/style.json'];
+let styleIdx = 0;
 const map = new maplibregl.Map({
-  container: 'map',
-  style: 'https://tiles.openfreemap.org/styles/liberty',
+  container: 'map', style: STYLES[0],
   center: [-40, 35], zoom: 1.8, attributionControl: {compact: true}
 });
 map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
-map.on('error', e => status('Map error: ' + ((e.error && e.error.message) || 'unknown')));
-setTimeout(() => { if (!map.loaded() && $('status').textContent === 'Loading map…') status('Map is still loading after 15 seconds. Something is being blocked.'); }, 15000);
 map.addControl(new maplibregl.ScaleControl({unit:'imperial'}), 'bottom-right');
+// If the main map style can't load, fall back to a simpler backup map
+map.on('error', e => {
+  const msg = (e.error && e.error.message) || '';
+  console.warn('Map:', msg);
+  if (!map.isStyleLoaded() && !map.loaded() && styleIdx < STYLES.length - 1 && /style|Failed to fetch|NetworkError|Load failed/i.test(msg)){
+    styleIdx++; status('Main map unavailable, using a simpler backup map…'); map.setStyle(STYLES[styleIdx]);
+  }
+});
+// Some map icons are missing from the style; give them a blank picture instead of warnings
+map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, {width:1, height:1, data:new Uint8Array(4)}); });
+setTimeout(() => { if (!map.loaded() && $('status').textContent === 'Loading map…'){
+  status('The map is slow to load');
+  window.HM_notice && HM_notice('The map is taking a long time to load. Your connection may be slow, or something (a firewall or content blocker) may be blocking tiles.openfreemap.org.');
+} }, 20000);
 
-map.on('load', () => { try {
+map.on('load', () => {
   map.addSource('ev', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   const color = ['match', ['get','trust'], 'ok', TRUST.ok.color, 'wiki', TRUST.wiki.color, 'q', TRUST.q.color, TRUST.st.color];
   map.addLayer({id:'ev-dots', type:'circle', source:'ev', paint:{
@@ -77,8 +90,9 @@ map.on('load', () => { try {
     if (adding) openAdd(e.lngLat.lat, e.lngLat.lng);
   });
   map.on('moveend', () => { if (!sel && !adding) home(); fetchWiki(); });
+  status('Map ready');
   refresh(); fetchWiki();
-} catch (err) { status('Error while setting up pins: ' + err.message); } });
+});
 
 function refresh(){
   const maxSl = Math.max(50, ...wikiNotable.map(e => e.sl || 0));
@@ -96,32 +110,39 @@ function refresh(){
   if (!sel && !adding) home();
 }
 
-// ---- live data from Wikidata (debounced) -----------------------------------
-let timer = null, ctrl = null;
+// ---- live data from Wikidata ----------------------------------------------
+// Debounced while you drag; throttled while playing so Wikidata isn't flooded.
+let timer = null, ctrl = null, lastFetch = 0, playingNow = false;
 function fetchWiki(){
   clearTimeout(timer);
-  timer = setTimeout(async () => {
-    if (ctrl) ctrl.abort();
-    ctrl = new AbortController();
-    const B = Math.max(10, win());
-    const y0 = Math.floor((year - win()) / B) * B, y1 = Math.ceil((year + win()) / B) * B;
-    status('Loading events from Wikidata…');
-    try {
-      const jobs = [Wikidata.notable(y0, y1, ctrl.signal)];
-      if (map.getZoom() >= 7){
-        const b = map.getBounds(), r = v => Math.round(v * 4) / 4;
-        jobs.push(Wikidata.inBox({w:r(b.getWest())-.25, s:r(b.getSouth())-.25, e:r(b.getEast())+.25, n:r(b.getNorth())+.25}, y0, y1, ctrl.signal));
-      }
-      const [n, bx] = await Promise.all(jobs);
-      wikiNotable = n; wikiBox = bx || [];
-      refresh();
-      status(`${countInView()} events in view`);
-    } catch (err){
-      if (err.name === 'AbortError') return;
-      status('Couldn’t reach Wikidata just now. Showing our own events only.');
-      console.warn(err);
-    }
-  }, 500);
+  const wait = playingNow ? Math.max(0, 2500 - (Date.now() - lastFetch)) : 500;
+  timer = setTimeout(loadWiki, wait);
+}
+async function loadWiki(){
+  if (!map.loaded() && !map.getSource('ev')) return;
+  lastFetch = Date.now();
+  if (ctrl) ctrl.abort();
+  const my = ctrl = new AbortController();
+  const B = Math.max(10, win());
+  const y0 = Math.floor((year - win()) / B) * B, y1 = Math.ceil((year + win()) / B) * B;
+  const zoomedIn = map.getZoom() >= 7;
+  $('spinner').hidden = false;
+  const jobs = [Wikidata.notable(y0, y1, my.signal)];
+  if (zoomedIn){
+    const b = map.getBounds(), r = v => Math.round(v * 4) / 4;
+    jobs.push(Wikidata.inBox({w:r(b.getWest())-.25, s:Math.max(-85, r(b.getSouth())-.25), e:r(b.getEast())+.25, n:Math.min(85, r(b.getNorth())+.25)}, y0, y1, my.signal));
+  }
+  const [n, bx] = await Promise.allSettled(jobs);
+  if (my.signal.aborted) return;           // a newer request replaced this one
+  $('spinner').hidden = true;
+  const failed = [n, bx].filter(x => x && x.status === 'rejected');
+  if (n.status === 'fulfilled') wikiNotable = n.value;
+  wikiBox = !zoomedIn ? [] : (bx.status === 'fulfilled' ? bx.value : wikiBox);
+  refresh();
+  if (failed.length){
+    console.warn(failed.map(f => f.reason));
+    status(`${countInView()} events in view · Wikidata didn’t answer, will retry when you move`);
+  } else status(`${countInView()} events in view`);
 }
 function status(t){ $('status').textContent = t; }
 
@@ -219,18 +240,29 @@ $('legend').innerHTML = Object.entries(TRUST).map(([k,v]) => `<button class="chi
 $('legend').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
   show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute('aria-pressed', show[b.dataset.k]); refresh(); };
 
-// ---- place search (OpenStreetMap Nominatim) -----------------------------------
+// ---- place search: OpenStreetMap Nominatim, with Photon as a backup ----------
+async function geocode(q){
+  const tryJSON = async (url) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), 8000);
+    try { const r = await fetch(url, {signal:c.signal}); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); } };
+  try {
+    const [hit] = await tryJSON('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
+    if (hit){ const bb = hit.boundingbox.map(Number); return [[bb[2], bb[0]], [bb[3], bb[1]]]; }
+  } catch (err){ console.warn('Nominatim:', err); }
+  const j = await tryJSON('https://photon.komoot.io/api/?limit=1&q=' + encodeURIComponent(q));
+  const f = j.features && j.features[0]; if (!f) return null;
+  if (f.properties.extent){ const [w, n, e, s] = f.properties.extent; return [[w, s], [e, n]]; }
+  const [lon, lat] = f.geometry.coordinates; return [[lon - .05, lat - .05], [lon + .05, lat + .05]];
+}
 $('searchForm').onsubmit = async ev => {
   ev.preventDefault();
   const q = $('searchBox').value.trim(); if (!q) return;
   status('Finding ' + q + '…');
   try {
-    const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
-    const [hit] = await r.json();
-    if (!hit){ status('No place found for “' + q + '”'); return; }
-    const bb = hit.boundingbox.map(Number);
-    map.fitBounds([[bb[2], bb[0]], [bb[3], bb[1]]], {maxZoom: 13, padding: 40});
-  } catch { status('Place search is unavailable right now.'); }
+    const box = await geocode(q);
+    if (!box){ status('No place found for “' + q + '”'); return; }
+    map.fitBounds(box, {maxZoom: 13, padding: 40});
+    $('searchBox').blur();
+  } catch (err){ console.warn(err); status('Place search is unavailable right now. Try again in a minute.'); }
 };
 
 // ---- timeline ------------------------------------------------------------------
@@ -248,16 +280,17 @@ slider.oninput = () => { year = Math.min(TODAY, toYear(+slider.value)); $('yearI
 $('yearInput').onchange = () => { const v = parseInt($('yearInput').value, 10); if (isNaN(v)) return; year = Math.max(-3000, Math.min(TODAY, v)); syncYear(); refresh(); fetchWiki(); };
 $('win').onchange = () => { refresh(); fetchWiki(); };
 let playing = null;
+function stopPlay(){ clearInterval(playing); playing = null; playingNow = false; $('play').textContent = '▶'; $('play').setAttribute('aria-label','Play through time'); fetchWiki(); }
 $('play').onclick = () => {
-  if (playing){ clearInterval(playing); playing = null; $('play').textContent = '▶'; return; }
+  if (playing) return stopPlay();
   if (+slider.value >= 1000) slider.value = 0;
-  $('play').textContent = '❚❚';
+  playingNow = true; $('play').textContent = '❚❚'; $('play').setAttribute('aria-label','Pause');
   playing = setInterval(() => {
     const v = Math.min(1000, +slider.value + 1); slider.value = v; slider.oninput();
-    if (v >= 1000){ clearInterval(playing); playing = null; $('play').textContent = '▶'; }
+    if (v >= 1000) stopPlay();
   }, 120);
 };
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (adding) setAdding(false); else if (sel){ sel = null; refresh(); } } });
 
 syncYear();
-} catch (err) { document.getElementById('status').textContent = 'Error: ' + err.message + ' ' + ((err.stack||'').split('\n')[1]||''); }
+}
