@@ -1,5 +1,7 @@
 // History Mapped — main app
-{
+// Everything lives inside one function so every browser (Safari included) scopes it the same way.
+(function(){
+'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -293,4 +295,4 @@ $('play').onclick = () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (adding) setAdding(false); else if (sel){ sel = null; refresh(); } } });
 
 syncYear();
-}
+})();
