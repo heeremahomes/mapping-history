@@ -1,17 +1,21 @@
 {
- "built": "2026-12-04T05:08:01.106Z",
+ "built": "2026-12-04T05:21:18.539Z",
  "source": "Wikidata via QLever",
- "total": 70371,
+ "total": 95740,
  "counts": {
+  "people": 25369,
   "odd": 6634,
   "war": 10712,
   "disaster": 2422,
   "politics": 513,
-  "people": "failed",
   "building": 25505,
   "place": 24585
  },
  "categories": [
+  {
+   "key": "people",
+   "name": "Famous people born"
+  },
   {
    "key": "odd",
    "name": "Odd stories"
@@ -29,10 +33,6 @@
    "name": "Politics & society"
   },
   {
-   "key": "people",
-   "name": "Famous people born"
-  },
-  {
    "key": "building",
    "name": "Buildings & landmarks"
   },
@@ -42,6 +42,7 @@
   }
  ],
  "types": [
+  "",
   "aviation accident",
   "murder",
   "massacre",
@@ -63,9 +64,9 @@
   "train fire",
   "disappearance",
   "kidnapping",
-  "tram accident",
   "hostage taking",
   "military intervention",
+  "religious cleansing",
   "pogrom",
   "double murder",
   "prison escape",
@@ -85,6 +86,7 @@
   "spree killing",
   "grounding",
   "helicopter crash",
+  "railway accident by collision",
   "child abduction",
   "vehicle-ramming attack",
   "incident",
@@ -92,12 +94,10 @@
   "accident",
   "border conflict",
   "international incident",
-  "extra-judicial killing",
   "torture",
   "ropeway or cable car accident",
   "military incident",
   "murder–suicide",
-  "mid-air collision",
   "maritime disaster",
   "industrial disaster",
   "tailings dam failure",
@@ -111,13 +111,14 @@
   "water accident",
   "bank robbery",
   "tailstrike",
+  "mid-air collision",
   "car collision",
   "unexplained disappearance",
-  "regicide",
   "UFO sighting",
   "emergency landing",
   "school massacre",
   "work accident",
+  "tram accident",
   "sack",
   "massacre of civilians",
   "duel",
@@ -126,154 +127,153 @@
   "scandal",
   "invasion",
   "hoax",
+  "rollover",
   "enforced disappearance",
   "skyscraper fire",
   "forced displacement",
   "railway incident",
   "shipwrecking",
-  "trolleybus accident",
   "sinking",
-  "railway accident by collision",
   "multiple murder",
   "chemical accident",
   "construction accident",
-  "side collision",
   "fireworks festival",
   "gas leak",
   "International Horticultural Exhibition",
   "arbitrary arrest and detention",
   "robbery",
-  "",
+  "homicide in Penal code of Japan",
   "penal transportation",
   "train robbery",
-  "robbery-murder",
   "gaming convention",
   "theatre festival",
   "transport collision",
-  "homicide in Penal code of Japan",
   "nuclear disaster",
   "hit and run",
-  "pilot suicide",
+  "vehicular manslaughter",
   "ethnic cleansing",
   "nuclear accident",
+  "capsizing",
   "armed robbery",
   "mutiny",
   "hydrodynamic accident",
   "border incident",
   "bus bombing",
-  "controlled flight into terrain",
   "intervention",
   "Renaissance fair",
   "Medieval Week on Gotland",
   "sex scandal",
   "research expedition",
   "Guild festival",
+  "controlled flight into terrain",
   "spree shooting",
   "vehicle explosion",
   "Urdd National Eisteddfod",
   "patronal festival",
-  "ship collision",
   "genocidal massacre",
+  "ship collision",
   "Birdman Rally",
   "mass jailbreak",
+  "runaway train",
   "Technoparade",
   "mine explosion",
   "rear-end collision",
-  "head-on collision",
   "publicity stunt",
   "eisteddfod",
   "data loss",
-  "airliner shootdown incident",
   "art theft",
-  "mass killings under communist regimes",
-  "mass vehicle pedestrian collision",
   "hard landing",
   "hijacking",
   "poetry festival",
   "vehicle fire",
   "distress",
   "bridge strike",
-  "targeted killing",
+  "mass vehicle pedestrian collision",
+  "extra-judicial killing",
+  "church arson",
   "sports accident",
   "criticality accident",
+  "biennale",
   "airspace intrusion",
   "meteorite fall",
   "targeted killing by Israel",
   "mountaineering accident",
+  "robbery-murder",
   "family annihilation",
+  "runway excursion",
   "airliner bombing",
+  "head-on collision",
   "The Holocaust",
   "nuclear incident",
   "caving incident",
   "gold rush",
+  "airliner shootdown incident",
   "human massacre",
   "mountaineering expedition",
   "in-flight explosion",
-  "air rage",
   "firedamp explosion",
-  "biennale",
   "corruption scandal",
-  "magnicide",
   "sculpture festival",
-  "runway excursion",
+  "pilot suicide",
   "signal passed at danger",
   "sinking in action",
   "Holocaust train journey",
-  "belly landing",
   "boat hijacking",
   "blood libel",
   "comic book convention",
   "ground collision",
+  "ethnocide",
   "film festival",
+  "belly landing",
+  "regicide",
   "food festival",
-  "runaway train",
   "gunshot",
   "winter festival",
+  "side collision",
+  "struck by vehicle",
+  "bus hijacking",
   "persecution of Jews",
   "arts festival",
   "cancelled music event due to the COVID-19 pandemic",
   "ritual murder",
+  "Broken Arrow",
   "dam overtopping",
   "murder by stabbing",
   "deportation",
-  "Broken Arrow",
-  "bus hijacking",
+  "driver death in motorsport",
   "frontier justice",
   "coal dust explosion",
-  "nuclear close calls",
   "swatting",
   "hot air balloon festival",
-  "axe murder",
   "oil well fire",
   "fire incident",
   "casus belli",
   "runway overrun",
-  "political repression",
   "expeditionary force",
+  "political repression",
   "food scandal",
+  "trolleybus accident",
   "urban legend",
   "foodborne illness outbreak",
   "contract killing",
   "hostage-taking attack",
   "scuttling",
-  "tiger kidnapping",
   "In-flight breakup",
-  "uncontrolled decompression",
   "child sexual abuse scandal",
   "falling from height",
   "tulip festival",
   "aviation accident in Denmark",
-  "legend",
+  "targeted killing",
+  "katakiuchi",
   "lockdown",
   "alien abduction",
-  "capsizing",
   "cultural genocide",
   "high treason incident",
   "literary festival",
   "animal escape",
-  "historical reenactment parade",
+  "Japanese festival",
   "attempted robbery",
-  "polar expedition",
+  "magnicide",
   "battle",
   "naval battle",
   "missile strike",
@@ -284,6 +284,7 @@
   "military raid",
   "dogfight",
   "attempted coup d'état",
+  "punitive expedition",
   "coup d'état",
   "torpedo attack",
   "botched police raid",
@@ -293,13 +294,12 @@
   "aerial bombing of a city",
   "police raid",
   "military occupation",
-  "Ikkō-ikki",
+  "conquest",
   "rebellion",
   "insurgency",
   "misbombing",
   "revolt",
   "drone warfare",
-  "conquest",
   "razzia",
   "engagement",
   "skirmish",
@@ -308,10 +308,10 @@
   "landing operation",
   "peasant revolt",
   "counter-offensive",
-  "hostage-rescue mission",
   "frontal assault",
   "carpet bombing",
   "blockade",
+  "hostage-rescue mission",
   "nuclear weapons testing",
   "peaceful nuclear explosion",
   "covert operation",
@@ -319,10 +319,8 @@
   "roundup",
   "nuclear test series",
   "aerial bombing",
-  "punitive expedition",
   "underground nuclear weapons test",
   "naval operation",
-  "underwater nuclear explosion",
   "atmospheric nuclear test",
   "military deception",
   "naval bombing of a city",
@@ -330,7 +328,6 @@
   "state-sponsored terrorism",
   "fleet review",
   "military coup",
-  "high-altitude nuclear explosion",
   "withdrawal",
   "false flag",
   "public execution",
@@ -339,23 +336,24 @@
   "black operation",
   "strategic bombing",
   "slave raid",
+  "cavalry raid",
   "show of force",
+  "air offensive",
   "naval gunfire support",
   "naval blockade",
   "Nazi roundup",
   "clandestine operation",
   "Kyūshū campaign",
-  "night bombing",
   "Emancipationist movements of colonial Brazil",
   "terrorist attack",
   "stabbing attack",
   "wildfire",
   "conflagration",
-  "disaster",
+  "natural disaster",
   "school shooting",
   "environmental disaster",
-  "natural disaster",
   "mass shooting",
+  "disaster",
   "mass stabbing",
   "explosion",
   "bomb attack",
@@ -370,24 +368,26 @@
   "stadium disaster",
   "assassination attempt",
   "megatsunami",
-  "gas explosion",
+  "wildfires in Catalonia",
   "cholera outbreak",
   "national level-II emergency response for disaster relief",
   "stabbing",
-  "coordinated terrorist attack",
+  "suicide bombing",
+  "attempted murder",
   "Nankai earthquake",
   "bombings in Sweden",
   "attack on mosque",
-  "stampede",
-  "mass killing",
-  "university shooting",
-  "Hyūga-nada earthquake",
-  "mass suicide",
   "crowd crush",
+  "gas explosion",
+  "mass killing",
+  "Hyūga-nada earthquake",
+  "dust explosion",
+  "mass suicide",
   "crowd collapses and crushes",
   "violent crime",
   "shooting attack",
   "off Sanriku earthquake",
+  "stampede",
   "Izu Ōshima Kinkai earthquake",
   "earthquake in Japan",
   "east off Chiba earthquake",
@@ -396,14 +396,13 @@
   "tsunami",
   "off Bōsō earthquake",
   "off Nemuro Peninsula earthquake",
+  "university shooting",
   "Nankai megathrust earthquake",
   "tunnel fire",
-  "suicide bombing",
   "arson attack",
-  "attempted murder",
+  "attack on church",
   "hospital shooting",
   "dam failure",
-  "attack on church",
   "self-immolation",
   "suicide",
   "forest fire",
@@ -413,13 +412,13 @@
   "arson",
   "firebombing",
   "northern off Sanriku earthquake",
-  "non-fatal shooting",
   "plague epidemic",
   "coal seam fire",
   "river overflow",
   "climbing disaster",
   "epidemic",
   "hurricane",
+  "coordinated terrorist attack",
   "gun violence",
   "workplace shooting",
   "Kantō earthquakes",
@@ -428,15 +427,14 @@
   "Tōkai earthquake",
   "Axe Attack",
   "South Kantō earthquake",
-  "attempted suicide bombing",
   "smallpox epidemic",
   "Tokachi earthquake",
   "steam explosion",
   "pub bombing",
   "Geiyo earthquake",
-  "dust explosion",
   "involuntary manslaughter",
   "shinjū",
+  "non-fatal shooting",
   "treaty",
   "protest",
   "world's fair",
@@ -450,30 +448,30 @@
   "protest march",
   "Specialized Expo",
   "European Union Association Agreement",
-  "separate peace",
   "capitulation",
   "commercial treaty",
-  "United Nations treaty",
+  "multilateral treaty",
   "revolution",
   "trade agreement",
   "general strike",
+  "student protest",
   "highway revolt",
   "cession",
   "Council of Europe treaty",
   "state treaty",
-  "student protest",
   "bilateral treaty",
   "rally",
-  "international human rights instrument",
   "international environmental agreement",
   "armistice",
   "constitutive treaty",
+  "international human rights instrument",
   "food riot",
   "treaty of the European Union",
-  "multilateral treaty",
   "environmental protocol",
-  "urban brawl",
+  "squatting",
+  "United Nations treaty",
   "strike",
+  "protest camp",
   "World Expo",
   "sports riot",
   "student riot",
@@ -483,12 +481,10 @@
   "peace camp",
   "sit-in",
   "anti-missionary riot in China",
-  "unequal treaties",
   "revolutionary war",
   "environmental protest",
   "silent protest",
   "police riot",
-  "squatting",
   "funicular",
   "public aquarium",
   "church building",
@@ -1025,7 +1021,6 @@
   "university research group",
   "farmhouse",
   "stave church",
-  "protest camp",
   "arts venue",
   "observatory",
   "house",
@@ -2285,391 +2280,391 @@
    "from": -3000,
    "to": -2500,
    "file": "e/-3000.json",
-   "count": 22
+   "count": 24
   },
   {
    "from": -2500,
    "to": -2000,
    "file": "e/-2500.json",
-   "count": 11
+   "count": 14
   },
   {
    "from": -2000,
    "to": -1500,
    "file": "e/-2000.json",
-   "count": 21
+   "count": 29
   },
   {
    "from": -1500,
    "to": -1000,
    "file": "e/-1500.json",
-   "count": 53
+   "count": 70
   },
   {
    "from": -1000,
    "to": -500,
    "file": "e/-1000.json",
-   "count": 137
+   "count": 224
   },
   {
    "from": -500,
    "to": -400,
    "file": "e/-500.json",
-   "count": 106
+   "count": 172
   },
   {
    "from": -400,
    "to": -300,
    "file": "e/-400.json",
-   "count": 115
+   "count": 190
   },
   {
    "from": -300,
    "to": -200,
    "file": "e/-300.json",
-   "count": 155
+   "count": 196
   },
   {
    "from": -200,
    "to": -100,
    "file": "e/-200.json",
-   "count": 77
+   "count": 125
   },
   {
    "from": -100,
    "to": 0,
    "file": "e/-100.json",
-   "count": 160
+   "count": 234
   },
   {
    "from": 0,
    "to": 100,
    "file": "e/0.json",
-   "count": 92
+   "count": 170
   },
   {
    "from": 100,
    "to": 200,
    "file": "e/100.json",
-   "count": 68
+   "count": 130
   },
   {
    "from": 200,
    "to": 300,
    "file": "e/200.json",
-   "count": 90
+   "count": 174
   },
   {
    "from": 300,
    "to": 400,
    "file": "e/300.json",
-   "count": 96
+   "count": 191
   },
   {
    "from": 400,
    "to": 500,
    "file": "e/400.json",
-   "count": 129
+   "count": 204
   },
   {
    "from": 500,
    "to": 600,
    "file": "e/500.json",
-   "count": 155
+   "count": 253
   },
   {
    "from": 600,
    "to": 700,
    "file": "e/600.json",
-   "count": 238
+   "count": 315
   },
   {
    "from": 700,
    "to": 800,
    "file": "e/700.json",
-   "count": 228
+   "count": 316
   },
   {
    "from": 800,
    "to": 900,
    "file": "e/800.json",
-   "count": 249
+   "count": 357
   },
   {
    "from": 900,
    "to": 1000,
    "file": "e/900.json",
-   "count": 265
+   "count": 364
   },
   {
    "from": 1000,
    "to": 1050,
    "file": "e/1000.json",
-   "count": 344
+   "count": 429
   },
   {
    "from": 1050,
    "to": 1100,
    "file": "e/1050.json",
-   "count": 300
+   "count": 373
   },
   {
    "from": 1100,
    "to": 1150,
    "file": "e/1100.json",
-   "count": 562
+   "count": 659
   },
   {
    "from": 1150,
    "to": 1200,
    "file": "e/1150.json",
-   "count": 439
+   "count": 538
   },
   {
    "from": 1200,
    "to": 1250,
    "file": "e/1200.json",
-   "count": 936
+   "count": 1033
   },
   {
    "from": 1250,
    "to": 1300,
    "file": "e/1250.json",
-   "count": 677
+   "count": 772
   },
   {
    "from": 1300,
    "to": 1350,
    "file": "e/1300.json",
-   "count": 1025
+   "count": 1106
   },
   {
    "from": 1350,
    "to": 1400,
    "file": "e/1350.json",
-   "count": 647
+   "count": 760
   },
   {
    "from": 1400,
    "to": 1450,
    "file": "e/1400.json",
-   "count": 937
+   "count": 1058
   },
   {
    "from": 1450,
    "to": 1500,
    "file": "e/1450.json",
-   "count": 720
+   "count": 941
   },
   {
    "from": 1500,
    "to": 1525,
    "file": "e/1500.json",
-   "count": 555
+   "count": 666
   },
   {
    "from": 1525,
    "to": 1550,
    "file": "e/1525.json",
-   "count": 590
+   "count": 687
   },
   {
    "from": 1550,
    "to": 1575,
    "file": "e/1550.json",
-   "count": 776
+   "count": 884
   },
   {
    "from": 1575,
    "to": 1600,
    "file": "e/1575.json",
-   "count": 748
+   "count": 855
   },
   {
    "from": 1600,
    "to": 1625,
    "file": "e/1600.json",
-   "count": 814
+   "count": 938
   },
   {
    "from": 1625,
    "to": 1650,
    "file": "e/1625.json",
-   "count": 983
+   "count": 1099
   },
   {
    "from": 1650,
    "to": 1675,
    "file": "e/1650.json",
-   "count": 857
+   "count": 956
   },
   {
    "from": 1675,
    "to": 1700,
    "file": "e/1675.json",
-   "count": 750
+   "count": 858
   },
   {
    "from": 1700,
    "to": 1725,
    "file": "e/1700.json",
-   "count": 916
+   "count": 1061
   },
   {
    "from": 1725,
    "to": 1750,
    "file": "e/1725.json",
-   "count": 821
+   "count": 1050
   },
   {
    "from": 1750,
    "to": 1775,
    "file": "e/1750.json",
-   "count": 1292
+   "count": 1592
   },
   {
    "from": 1775,
    "to": 1800,
    "file": "e/1775.json",
-   "count": 2185
+   "count": 2561
   },
   {
    "from": 1800,
    "to": 1810,
    "file": "e/1800.json",
-   "count": 939
+   "count": 1134
   },
   {
    "from": 1810,
    "to": 1820,
    "file": "e/1810.json",
-   "count": 974
+   "count": 1195
   },
   {
    "from": 1820,
    "to": 1830,
    "file": "e/1820.json",
-   "count": 934
+   "count": 1158
   },
   {
    "from": 1830,
    "to": 1840,
    "file": "e/1830.json",
-   "count": 1180
+   "count": 1427
   },
   {
    "from": 1840,
    "to": 1850,
    "file": "e/1840.json",
-   "count": 1104
+   "count": 1392
   },
   {
    "from": 1850,
    "to": 1860,
    "file": "e/1850.json",
-   "count": 1635
+   "count": 1970
   },
   {
    "from": 1860,
    "to": 1870,
    "file": "e/1860.json",
-   "count": 2158
+   "count": 2614
   },
   {
    "from": 1870,
    "to": 1880,
    "file": "e/1870.json",
-   "count": 1801
+   "count": 2298
   },
   {
    "from": 1880,
    "to": 1890,
    "file": "e/1880.json",
-   "count": 2199
+   "count": 2822
   },
   {
    "from": 1890,
    "to": 1900,
    "file": "e/1890.json",
-   "count": 1940
+   "count": 2660
   },
   {
    "from": 1900,
    "to": 1910,
    "file": "e/1900.json",
-   "count": 2296
+   "count": 3183
   },
   {
    "from": 1910,
    "to": 1920,
    "file": "e/1910.json",
-   "count": 2555
+   "count": 3426
   },
   {
    "from": 1920,
    "to": 1930,
    "file": "e/1920.json",
-   "count": 2240
+   "count": 3502
   },
   {
    "from": 1930,
    "to": 1940,
    "file": "e/1930.json",
-   "count": 2306
+   "count": 3690
   },
   {
    "from": 1940,
    "to": 1950,
    "file": "e/1940.json",
-   "count": 3132
+   "count": 4954
   },
   {
    "from": 1950,
    "to": 1960,
    "file": "e/1950.json",
-   "count": 2921
+   "count": 4719
   },
   {
    "from": 1960,
    "to": 1970,
    "file": "e/1960.json",
-   "count": 2628
+   "count": 4724
   },
   {
    "from": 1970,
    "to": 1980,
    "file": "e/1970.json",
-   "count": 2719
+   "count": 4936
   },
   {
    "from": 1980,
    "to": 1990,
    "file": "e/1980.json",
-   "count": 2362
+   "count": 5005
   },
   {
    "from": 1990,
    "to": 2000,
    "file": "e/1990.json",
-   "count": 2872
+   "count": 4773
   },
   {
    "from": 2000,
    "to": 2010,
    "file": "e/2000.json",
-   "count": 3738
+   "count": 4120
   },
   {
    "from": 2010,
    "to": 2020,
    "file": "e/2010.json",
-   "count": 3585
+   "count": 3596
   },
   {
    "from": 2020,
    "to": 2030,
    "file": "e/2020.json",
-   "count": 1812
+   "count": 1814
   }
  ]
 }

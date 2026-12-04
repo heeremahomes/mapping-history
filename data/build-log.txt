@@ -1,26 +1,28 @@
-Build started 2026-12-04T04:49:54.670Z
-No previous build found.
+Build started 2026-12-04T05:11:34.215Z
+Previous build: 70371 rows
+Querying Famous people born…
+  -3000–1499: 2965 rows
+  1500–1699: 982 rows
+  1700–1799: 1196 rows
+  1800–1849: 1300 rows
+  1850–1879: 1454 rows
+  1880–1909: 2497 rows
+  1910–1939: 3896 rows
+  1940–1969: 6126 rows
+  1970–2026: 7460 rows
+  25369 kept of 27876 rows in 297.0s
 Querying Odd stories…
-  6634 kept of 6639 rows in 10.5s
+  6634 kept of 6639 rows in 5.8s
 Querying Wars & battles…
   attempt 1 failed: HTTP 429
-  attempt 2 failed: HTTP 500
-  attempt 3 failed: HTTP 429
-  10712 kept of 11990 rows in 223.1s
+  10712 kept of 11990 rows in 52.1s
 Querying Disasters…
-  2422 kept of 7493 rows in 8.9s
+  2422 kept of 7493 rows in 5.0s
 Querying Politics & society…
-  513 kept of 1753 rows in 4.5s
-Querying Famous people born…
-  attempt 1 failed: HTTP 429
-  attempt 2 failed: HTTP 429
-  attempt 3 failed: HTTP 429
-  attempt 4 failed: HTTP 429
-  attempt 5 failed: HTTP 429
-  FAILED: HTTP 429
+  513 kept of 1753 rows in 5.6s
 Querying Buildings & landmarks…
-  25505 kept of 25553 rows in 13.3s
+  25505 kept of 25553 rows in 4.1s
 Querying Towns & cities founded…
-  24585 kept of 25074 rows in 4.4s
-Wrote 70371 events in 65 files (5.0 MB).
-By category: {"odd":6634,"war":10712,"disaster":2422,"politics":513,"people":"failed","building":25505,"place":24585}
+  24585 kept of 25074 rows in 4.5s
+Wrote 95740 events in 65 files (6.4 MB).
+By category: {"people":25369,"odd":6634,"war":10712,"disaster":2422,"politics":513,"building":25505,"place":24585}
