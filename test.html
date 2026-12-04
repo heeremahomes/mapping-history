@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History Mapped – browser test</title>
+<style>
+body{font:16px/1.5 -apple-system,system-ui,sans-serif;margin:0;padding:20px;background:#fff;color:#111}
+h1{font-size:22px;margin:0 0 6px}
+#steps{list-style:none;padding:0;margin:16px 0}
+#steps li{padding:6px 0;border-bottom:1px solid #eee}
+.ok{color:#1a7f37}.bad{color:#c62828;font-weight:600}.run{color:#8a6d00}
+#map{width:100%;max-width:640px;height:260px;border:1px solid #ccc;margin-top:10px;background:#eee}
+pre{white-space:pre-wrap;background:#f4f4f4;padding:10px;border-radius:6px;font-size:13px}
+button{font-size:16px;padding:10px 16px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>History Mapped – browser test</h1>
+<div>This page checks each piece of the map one at a time. When it finishes (or gets stuck), copy the report below and send it to Claude.</div>
+<div id="prev"></div>
+<ul id="steps"></ul>
+<div id="map"></div>
+<h2 style="font-size:17px">Report</h2>
+<pre id="report">Running…</pre>
+<button id="copy">Copy report</button>
+<script>
+(function(){
+  var KEY = 'hm_diag_step', lines = [], t0 = Date.now();
+  function log(s){ lines.push(((Date.now()-t0)/1000).toFixed(1) + 's  ' + s); document.getElementById('report').textContent = lines.join('\n'); }
+  function li(text, cls){ var l = document.createElement('li'); l.textContent = text; l.className = cls || ''; document.getElementById('steps').appendChild(l); return l; }
+  try {
+    var prev = localStorage.getItem(KEY);
+    if (prev && prev !== 'done') {
+      document.getElementById('prev').innerHTML = '<p class="bad">Last time, this test froze during: ' + prev.replace(/[<>&]/g,'') + '</p>';
+      log('PREVIOUS RUN FROZE DURING: ' + prev);
+    }
+  } catch(e){}
+  function mark(s){ try { localStorage.setItem(KEY, s); } catch(e){} }
+  log('Browser: ' + navigator.userAgent);
+  log('Screen: ' + screen.width + 'x' + screen.height + ' @' + devicePixelRatio + 'x');
+
+  var steps = [];
+  function step(name, fn){ steps.push({name:name, fn:fn}); }
+  function run(i){
+    if (i >= steps.length){ mark('done'); log('ALL STEPS FINISHED'); return; }
+    var s = steps[i], el = li('… ' + s.name, 'run'); mark(s.name); log('start: ' + s.name);
+    var finished = false;
+    var timer = setTimeout(function(){ if (!finished){ el.textContent = '✗ ' + s.name + ' (no answer after 25s)'; el.className = 'bad'; log('TIMEOUT: ' + s.name); finished = true; run(i+1); } }, 25000);
+    try {
+      s.fn(function(ok, info){
+        if (finished) return; finished = true; clearTimeout(timer);
+        el.textContent = (ok ? '✓ ' : '✗ ') + s.name + (info ? ' – ' + info : '');
+        el.className = ok ? 'ok' : 'bad'; log((ok ? 'ok: ' : 'FAILED: ') + s.name + (info ? ' – ' + info : ''));
+        setTimeout(function(){ run(i+1); }, 50);
+      });
+    } catch(e){ finished = true; clearTimeout(timer); el.textContent = '✗ ' + s.name + ' – ' + e.message; el.className = 'bad'; log('ERROR in ' + s.name + ': ' + e.message + '\n' + (e.stack||'')); run(i+1); }
+  }
+  window.addEventListener('error', function(e){ log('PAGE ERROR: ' + (e.message || (e.target && (e.target.src || e.target.href)) || 'unknown') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); }, true);
+
+  step('Graphics (WebGL)', function(done){
+    var c = document.createElement('canvas'), g2 = c.getContext('webgl2'), g1 = g2 ? null : c.getContext('webgl');
+    var g = g2 || g1; if (!g) return done(false, 'not available');
+    var dbg = g.getExtension('WEBGL_debug_renderer_info');
+    done(true, (g2 ? 'WebGL2' : 'WebGL1 only') + (dbg ? ', ' + g.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : ''));
+  });
+  step('Download map library', function(done){
+    var s = document.createElement('script'); s.src = 'https://unpkg.com/maplibre-gl@5.9.0/dist/maplibre-gl.js'; s.crossOrigin = 'anonymous';
+    s.onload = function(){ done(!!window.maplibregl, window.maplibregl ? 'version ' + maplibregl.getVersion() : 'loaded but missing'); };
+    s.onerror = function(){ done(false, 'blocked or offline'); };
+    document.head.appendChild(s);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://unpkg.com/maplibre-gl@5.9.0/dist/maplibre-gl.css'; document.head.appendChild(l);
+  });
+  step('Reach map style server', function(done){
+    fetch('https://tiles.openfreemap.org/styles/liberty').then(function(r){ done(r.ok, 'HTTP ' + r.status); }).catch(function(e){ done(false, e.message); });
+  });
+  step('Reach Wikidata', function(done){
+    fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('ASK{}')).then(function(r){ done(r.ok, 'HTTP ' + r.status); }).catch(function(e){ done(false, e.message); });
+  });
+  step('Create map (simple test style)', function(done){
+    if (!window.maplibregl) return done(false, 'no map library');
+    window.__m = new maplibregl.Map({container:'map', style:'https://demotiles.maplibre.org/style.json', center:[0,20], zoom:1});
+    __m.on('error', function(e){ log('map error: ' + ((e.error && e.error.message) || '')); });
+    __m.once('load', function(){ done(true, 'loaded'); });
+  });
+  step('Switch to the real map style', function(done){
+    if (!window.__m) return done(false, 'no map');
+    __m.setStyle('https://tiles.openfreemap.org/styles/liberty');
+    __m.once('idle', function(){ done(true, 'drawn'); });
+  });
+  step('Zoom to Grand Rapids', function(done){
+    if (!window.__m) return done(false, 'no map');
+    __m.jumpTo({center:[-85.67,42.96], zoom:11});
+    __m.once('idle', function(){ done(true, 'drawn'); });
+  });
+  step('Load app data files', function(done){
+    var files = ['js/curated.js','js/wikidata.js','js/store.js'], i = 0;
+    (function next(){ if (i >= files.length) return done(true, (window.CURATED||[]).length + ' curated events');
+      var s = document.createElement('script'); s.src = files[i++] + '?t=' + Date.now(); s.onload = next; s.onerror = function(){ done(false, s.src + ' failed'); }; document.body.appendChild(s); })();
+  });
+  step('Query Wikidata for events', function(done){
+    if (!window.Wikidata) return done(false, 'loader missing');
+    Wikidata.notable(1825, 1875).then(function(r){ done(true, r.length + ' events'); }, function(e){ done(false, e.message); });
+  });
+
+  document.getElementById('copy').onclick = function(){
+    var txt = lines.join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ document.getElementById('copy').textContent = 'Copied ✓'; }, function(){ document.getElementById('copy').textContent = 'Select the report text and copy it'; });
+  };
+  run(0);
+})();
+</script>
+</body>
+</html>
