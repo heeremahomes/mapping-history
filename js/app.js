@@ -6,8 +6,9 @@ const trace = window.HM_trace || function(){};
 trace('app.js start');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('hm.' + k)); localStorage.setItem('hm.' + k, JSON.stringify(v)); } catch { return null; } };
 
-// ---- trust levels ---------------------------------------------------------
+// ---- trust levels (pin colour) and categories (what kind of history) -------
 const TRUST = {
   ok:   {name:'Sourced',          color:'#1f5fa8'},
   wiki: {name:'Wikipedia',        color:'#2f7d6d'},
@@ -15,6 +16,17 @@ const TRUST = {
   st:   {name:'Story / memory',   color:'#b0306a'}
 };
 const show = {ok:true, wiki:true, q:true, st:true};
+const CATS = [
+  {key:'war',      name:'Wars & battles'},
+  {key:'disaster', name:'Disasters'},
+  {key:'politics', name:'Politics & society'},
+  {key:'odd',      name:'Odd stories'},
+  {key:'people',   name:'Famous people born'},
+  {key:'building', name:'Buildings & landmarks'},
+  {key:'place',    name:'Towns & cities founded'},
+  {key:'local',    name:'Local extras (zoomed in)'}
+];
+const showCat = Object.assign(Object.fromEntries(CATS.map(c => [c.key, true])), store('cats') || {});
 
 // ---- time scale: deep time is squeezed, recent centuries get room ---------
 const ANCHORS = [[-3000,0],[0,110],[1000,220],[1500,320],[1800,520],[1900,720],[2026,1000]];
@@ -29,12 +41,21 @@ const toVal  = y => Math.max(0, Math.min(1000, interp(y, 0, 1)));
 const fmtY = y => y < 0 ? `${-y} BCE` : (y < 1000 ? `${y} CE` : String(y));
 const TODAY = new Date().getFullYear();
 
+// ---- where we start: from the address bar (#year/lat/lon/zoom) if present ---
+function readHash(){
+  const m = /^#(-?\d+)\/(-?[\d.]+)\/(-?[\d.]+)\/([\d.]+)/.exec(location.hash);
+  return m ? {year:+m[1], lat:+m[2], lon:+m[3], zoom:+m[4]} : null;
+}
+const start = readHash() || {year:1850, lat:35, lon:-40, zoom:1.8};
+
 // ---- state ----------------------------------------------------------------
-let year = 1850, sel = null, adding = false;
-let wikiNotable = [], wikiBox = [];
+let year = Math.max(-3000, Math.min(TODAY, start.year)), sel = null, adding = false;
+let dataEvents = [], dataIds = new Set(), wikiBox = [], shownList = [], inYears = 0;
 const win = () => +$('win').value;
-const allEvents = () => [...window.CURATED, ...Store.memories(), ...wikiNotable, ...wikiBox];
+const ours = () => [...window.CURATED, ...Store.memories()];
+const allEvents = () => [...ours(), ...dataEvents, ...wikiBox.filter(e => !dataIds.has(e.id))];
 const byId = id => allEvents().find(e => e.id === id);
+const catOn = e => !e.cat || showCat[e.cat] !== false;
 
 function vis(e){ // 0 = hidden, 1 = right on the year, fades with distance
   const a = e.y, b = e.until ?? e.y, w = win();
@@ -48,19 +69,17 @@ let styleIdx = 0;
 trace('creating map');
 const map = new maplibregl.Map({
   container: 'map', style: STYLES[0],
-  center: [-40, 35], zoom: 1.8, attributionControl: {compact: true}
+  center: [start.lon, start.lat], zoom: start.zoom, attributionControl: {compact: true}
 });
 map.addControl(new maplibregl.NavigationControl({showCompass:false}), 'top-right');
 map.addControl(new maplibregl.ScaleControl({unit:'imperial'}), 'bottom-right');
-// If the main map style can't load, fall back to a simpler backup map
-map.on('error', e => {
+map.on('error', e => { // if the main map style can't load, fall back to a simpler backup map
   const msg = (e.error && e.error.message) || '';
   console.warn('Map:', msg);
   if (!map.isStyleLoaded() && !map.loaded() && styleIdx < STYLES.length - 1 && /style|Failed to fetch|NetworkError|Load failed/i.test(msg)){
     styleIdx++; status('Main map unavailable, using a simpler backup map…'); map.setStyle(STYLES[styleIdx]);
   }
 });
-// Some map icons are missing from the style; give them a blank picture instead of warnings
 map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, {width:1, height:1, data:new Uint8Array(4)}); });
 setTimeout(() => { if (!map.loaded() && $('status').textContent === 'Loading map…'){
   status('The map is slow to load');
@@ -73,14 +92,14 @@ map.on('load', () => {
   map.addSource('ev', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   const color = ['match', ['get','trust'], 'ok', TRUST.ok.color, 'wiki', TRUST.wiki.color, 'q', TRUST.q.color, TRUST.st.color];
   map.addLayer({id:'ev-dots', type:'circle', source:'ev', paint:{
-    'circle-radius': ['interpolate',['linear'],['zoom'], 1,['+',2.5,['*',5,['get','w']]], 8,['+',5,['*',6,['get','w']]], 14,['+',8,['*',6,['get','w']]]],
+    'circle-radius': ['interpolate',['linear'],['zoom'], 1,['+',2,['*',4.5,['get','w']]], 8,['+',4,['*',6,['get','w']]], 14,['+',7,['*',6,['get','w']]]],
     'circle-color': ['case', ['==',['get','trust'],'st'], '#ffffff', color],
     'circle-stroke-color': ['case', ['==',['get','sel'],1], '#111111', ['==',['get','trust'],'st'], TRUST.st.color, '#ffffff'],
-    'circle-stroke-width': ['case', ['==',['get','sel'],1], 3, ['==',['get','trust'],'st'], 3, 1.5],
+    'circle-stroke-width': ['case', ['==',['get','sel'],1], 3, ['==',['get','trust'],'st'], 3, 1],
     'circle-opacity': ['get','o'], 'circle-stroke-opacity': ['get','o']
   }, layout:{'circle-sort-key':['get','w']}});
   trace('dots layer added');
-  map.addLayer({id:'ev-labels', type:'symbol', source:'ev', minzoom: 9, layout:{
+  map.addLayer({id:'ev-labels', type:'symbol', source:'ev', minzoom: 8, layout:{
     'text-field':['get','t'], 'text-font':['Noto Sans Regular'], 'text-size':12,
     'text-offset':[0.9,0], 'text-anchor':'left', 'text-max-width':14, 'symbol-sort-key':['-',1,['get','w']]
   }, paint:{'text-color':'#1d2226','text-halo-color':'#ffffff','text-halo-width':1.6,'text-opacity':['get','o']}});
@@ -97,24 +116,40 @@ map.on('load', () => {
     if (hit.length && !adding){ select(hit[0].properties.id); return; }
     if (adding) openAdd(e.lngLat.lat, e.lngLat.lng);
   });
-  map.on('moveend', () => { if (!sel && !adding) home(); fetchWiki(); });
+  map.on('moveend', () => { refresh(); loadLocal(); writeHash(); });
   trace('labels layer + handlers added');
   status('Map ready');
-  refresh(); fetchWiki();
+  refresh(); loadData(); loadLocal();
 });
 
+// ---- which pins to draw ----------------------------------------------------
+// Zoomed out, only the most notable pins show so the map never turns into a blob;
+// zooming in reveals more. Our own entries always show.
+function capFor(z){ return z < 2.5 ? 700 : z < 4 ? 1100 : z < 6 ? 1600 : z < 8 ? 2500 : 4000; }
 let refreshN = 0;
 function refresh(){
   const rn = ++refreshN; if (rn <= 5) trace('refresh #' + rn + ' start');
-  const maxSl = Math.max(50, ...wikiNotable.map(e => e.sl || 0));
-  const feats = [];
+  const z = map.getZoom();
+  const b = map.getBounds(), padX = (b.getEast() - b.getWest()) * 0.25, padY = (b.getNorth() - b.getSouth()) * 0.25;
+  const W = b.getWest() - padX, E = b.getEast() + padX, S = b.getSouth() - padY, N = b.getNorth() + padY;
+  const near = e => z < 2.5 || (e.lat >= S && e.lat <= N && (W < -180 || E > 180 || (e.lon >= W && e.lon <= E)));
+  const ourList = [], theirs = [];
+  let count = 0;
   for (const e of allEvents()){
-    if (!show[e.trust]) continue;
+    if (!show[e.trust] || !catOn(e)) continue;
     const o = vis(e); if (!o) continue;
-    const w = e.trust === 'wiki' ? Math.min(1, Math.sqrt((e.sl || 1) / maxSl)) : 0.55;
-    feats.push({type:'Feature', geometry:{type:'Point', coordinates:[e.lon, e.lat]},
-      properties:{id:e.id, t:e.t, y:e.y, trust:e.trust, o:+o.toFixed(2), w:+w.toFixed(3), sel: e.id === sel ? 1 : 0}});
+    count++;
+    if (!near(e)) continue;
+    (e.trust === 'wiki' ? theirs : ourList).push([e, o]);
   }
+  theirs.sort((a, b) => (b[0].sl || 0) - (a[0].sl || 0));
+  const picked = ourList.concat(theirs.slice(0, capFor(z)));
+  if (sel && !picked.some(p => p[0].id === sel)){ const s = byId(sel); if (s) picked.push([s, 1]); }
+  shownList = picked.map(p => p[0]);
+  inYears = count;
+  const feats = picked.map(([e, o]) => ({type:'Feature', geometry:{type:'Point', coordinates:[e.lon, e.lat]},
+    properties:{id:e.id, t:e.t, y:e.y, trust:e.trust, o:+o.toFixed(2),
+      w: e.trust === 'wiki' ? +Math.min(1, Math.log10((e.sl || 1) + 1) / 2.3).toFixed(3) : 0.6, sel: e.id === sel ? 1 : 0}}));
   const src = map.getSource && map.getSource('ev');
   if (src) src.setData({type:'FeatureCollection', features:feats});
   $('yearBig').textContent = fmtY(year);
@@ -122,77 +157,111 @@ function refresh(){
   if (rn <= 5) trace('refresh #' + rn + ' done');
 }
 
-// ---- live data from Wikidata ----------------------------------------------
-// Debounced while you drag; throttled while playing so Wikidata isn't flooded.
-let timer = null, ctrl = null, lastFetch = 0, playingNow = false;
-function fetchWiki(){
-  clearTimeout(timer);
-  const wait = playingNow ? Math.max(0, 2500 - (Date.now() - lastFetch)) : 500;
-  timer = setTimeout(loadWiki, wait);
+// ---- prebuilt dataset for the years in view ----------------------------------
+let dataReq = 0, dataTimer = null, dataWarned = false;
+function loadData(){
+  clearTimeout(dataTimer);
+  dataTimer = setTimeout(async () => {
+    const my = ++dataReq;
+    const y0 = year - win(), y1 = year + win();
+    const quick = Dataset.rangeLoaded(y0, y1);     // show what we already have right away
+    if (quick.length){ dataEvents = quick; dataIds = new Set(quick.map(e => e.id)); refresh(); }
+    $('spinner').hidden = false;
+    try {
+      const list = await Dataset.range(y0, y1);
+      if (my !== dataReq) return;
+      dataEvents = list; dataIds = new Set(list.map(e => e.id));
+      refresh(); updateStatus();
+    } catch (err){
+      console.warn('Dataset:', err);
+      if (!dataWarned){ dataWarned = true; status('The big events file isn’t ready yet. Showing our own events.'); }
+    } finally { if (my === dataReq) $('spinner').hidden = true; }
+  }, playingNow ? 0 : 120);
 }
-async function loadWiki(){
-  trace('loadWiki start');
-  if (!map.loaded() && !map.getSource('ev')) return;
-  lastFetch = Date.now();
-  if (ctrl) ctrl.abort();
-  const my = ctrl = new AbortController();
-  const B = Math.max(10, win());
-  const y0 = Math.floor((year - win()) / B) * B, y1 = Math.ceil((year + win()) / B) * B;
-  const zoomedIn = map.getZoom() >= 7;
-  $('spinner').hidden = false;
-  const jobs = [Wikidata.notable(y0, y1, my.signal)];
-  if (zoomedIn){
-    const b = map.getBounds(), r = v => Math.round(v * 4) / 4;
-    jobs.push(Wikidata.inBox({w:r(b.getWest())-.25, s:Math.max(-85, r(b.getSouth())-.25), e:r(b.getEast())+.25, n:Math.min(85, r(b.getNorth())+.25)}, y0, y1, my.signal));
-  }
-  const [n, bx] = await Promise.allSettled(jobs);
-  trace('loadWiki answered');
-  if (my.signal.aborted) return;           // a newer request replaced this one
-  $('spinner').hidden = true;
-  const failed = [n, bx].filter(x => x && x.status === 'rejected');
-  if (n.status === 'fulfilled') wikiNotable = n.value;
-  wikiBox = !zoomedIn ? [] : (bx.status === 'fulfilled' ? bx.value : wikiBox);
-  refresh();
-  if (failed.length){
-    console.warn(failed.map(f => f.reason));
-    status(`${countInView()} events in view · Wikidata didn’t answer, will retry when you move`);
-  } else status(`${countInView()} events in view`);
+
+// ---- live local extras from Wikidata when zoomed in close -------------------
+let localTimer = null, localCtrl = null;
+function loadLocal(){
+  clearTimeout(localTimer);
+  if (map.getZoom() < 9 || showCat.local === false){ if (wikiBox.length){ wikiBox = []; refresh(); } return; }
+  localTimer = setTimeout(async () => {
+    if (localCtrl) localCtrl.abort();
+    const my = localCtrl = new AbortController();
+    const B = Math.max(10, win());
+    const y0 = Math.floor((year - win()) / B) * B, y1 = Math.ceil((year + win()) / B) * B;
+    const b = map.getBounds(), r = v => Math.round(v * 20) / 20;
+    try {
+      const list = await Wikidata.inBox({w:r(b.getWest())-.05, s:r(b.getSouth())-.05, e:r(b.getEast())+.05, n:r(b.getNorth())+.05}, y0, y1, my.signal);
+      if (my.signal.aborted) return;
+      wikiBox = list.map(e => Object.assign(e, {cat:'local'}));
+      refresh(); updateStatus();
+    } catch (err){ if (!my.signal.aborted) console.warn('Local extras:', err); }
+  }, 900);
 }
+
 function status(t){ $('status').textContent = t; }
+function updateStatus(){ status(`${inView().length} pins in view · ${inYears.toLocaleString()} events in these years`); }
 
 function inView(){
   const b = map.getBounds();
-  return allEvents().filter(e => show[e.trust] && vis(e) && b.contains([e.lon, e.lat]));
+  return shownList.filter(e => b.contains([e.lon, e.lat]));
 }
-function countInView(){ return inView().length; }
+
+// ---- address bar keeps your place, so you can bookmark or share it ----------
+let hashTimer = null;
+function writeHash(){
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(() => {
+    const c = map.getCenter();
+    const h = `#${year}/${c.lat.toFixed(3)}/${c.lng.toFixed(3)}/${map.getZoom().toFixed(1)}`;
+    if (h !== location.hash) history.replaceState(null, '', h);
+  }, 400);
+}
+window.addEventListener('hashchange', () => {
+  const h = readHash(); if (!h) return;
+  year = Math.max(-3000, Math.min(TODAY, h.year)); syncYear();
+  map.jumpTo({center:[h.lon, h.lat], zoom:h.zoom}); refresh(); loadData();
+});
 
 // ---- side panel ------------------------------------------------------------
 const dot = t => `<span class="dot${t==='st'?' ring':''}" style="background:${TRUST[t].color};border-color:${TRUST[t].color}"></span>`;
 const badge = t => `<span class="badge" style="background:${TRUST[t].color}">${TRUST[t].name}</span>`;
 
+function catChips(){
+  return `<div class="cats" id="cats" role="group" aria-label="Kinds of history">${CATS.map(c =>
+    `<button class="cat" data-c="${c.key}" aria-pressed="${showCat[c.key] !== false}">${esc(c.name)}</button>`).join('')}</div>`;
+}
 function home(){
-  const list = inView().sort((a,b) => a.y - b.y || (b.sl||0) - (a.sl||0)).slice(0, 200);
+  const top = inView().filter(e => e.trust !== 'wiki').concat(
+    inView().filter(e => e.trust === 'wiki').sort((a, b) => (b.sl || 0) - (a.sl || 0))).slice(0, 200)
+    .sort((a, b) => a.y - b.y || (b.sl || 0) - (a.sl || 0));
+  const total = inView().length;
   $('side').innerHTML = `
-    <div class="listhead"><h3>${list.length} events in view</h3><span class="tiny">${esc(fmtY(year - win()))} to ${esc(fmtY(Math.min(TODAY, year + win())))}</span></div>
-    ${list.length ? '' : '<p class="tiny">Nothing here in these years. Try a wider ± range, another year, or zoom in: zooming past city level pulls in buildings and local events too.</p>'}
-    <div class="list">${list.map(e => `<button data-id="${esc(e.id)}"><span class="y">${esc(fmtY(e.y))}</span>${dot(e.trust)}<span>${esc(e.t)}<span class="ty">${esc(e.type || '')}</span></span></button>`).join('')}</div>
-    <p class="tiny" style="margin-top:16px">Blue and pink-ring pins are our own entries. Teal pins come live from Wikipedia’s open database, Wikidata. Zoom in closer than a region to see local buildings and events.</p>`;
+    ${catChips()}
+    <div class="listhead"><h3>${total > top.length ? `Top ${top.length} of ${total}` : total} events in view</h3><span class="tiny">${esc(fmtY(year - win()))} to ${esc(fmtY(Math.min(TODAY, year + win())))}</span></div>
+    ${top.length ? '' : '<p class="tiny">Nothing here in these years. Try a wider ± range, another year, or turn on more kinds of history above.</p>'}
+    <div class="list">${top.map(e => `<button data-id="${esc(e.id)}"><span class="y">${esc(fmtY(e.y))}</span>${dot(e.trust)}<span>${esc(e.t)}<span class="ty">${esc(e.type || '')}</span></span></button>`).join('')}</div>
+    <p class="tiny" style="margin-top:16px">Zoomed out, only the best-known events show. Zoom in to see more. Teal pins come from Wikipedia’s open database, Wikidata; blue, amber and pink are our own entries.</p>`;
   const l = $('side').querySelector('.list');
   if (l) l.onclick = ev => { const b = ev.target.closest('button'); if (b) select(b.dataset.id, true); };
+  $('cats').onclick = ev => { const b = ev.target.closest('.cat'); if (!b) return;
+    showCat[b.dataset.c] = !(showCat[b.dataset.c] !== false); store('cats', showCat);
+    if (b.dataset.c === 'local') loadLocal(); refresh(); updateStatus(); };
 }
 
 async function select(id, fly){
   const e = byId(id); if (!e) return home();
   sel = id;
-  if (!vis(e)){ year = e.y; syncYear(); }
+  if (!vis(e)){ year = e.y; syncYear(); loadData(); }
   refresh();
   if (fly && !map.getBounds().contains([e.lon, e.lat])) map.easeTo({center:[e.lon, e.lat], zoom: Math.max(map.getZoom(), 6)});
   const when = e.when || (fmtY(e.y) + (e.until ? ` – ${fmtY(e.until)}` : ''));
   const wd = e.qid ? `https://www.wikidata.org/wiki/${e.qid}` : null;
   const cm = Store.comments(id);
+  const catName = (CATS.find(c => c.key === e.cat) || {}).name;
   $('side').innerHTML = `
     <button class="ghost" id="back">← Events in view</button>
-    <div style="margin-top:14px">${badge(e.trust)}</div>
+    <div style="margin-top:14px">${badge(e.trust)}${catName ? ` <span class="tiny">${esc(catName)}</span>` : ''}</div>
     <h2>${esc(e.t)}</h2>
     <div class="when">${esc(when)}${e.type ? ' · ' + esc(e.type) : ''}${e.by ? ' · added by ' + esc(e.by) : ''}</div>
     <div id="sum">${e.d ? `<p>${esc(e.d)}</p>` : (e.article ? '<p class="tiny">Loading summary…</p>' : '<p class="tiny">No English Wikipedia article for this one yet.</p>')}</div>
@@ -249,11 +318,11 @@ function openAdd(lat, lon){
   };
 }
 
-// ---- legend ------------------------------------------------------------------
+// ---- legend (trust levels) --------------------------------------------------
 trace('building legend');
 $('legend').innerHTML = Object.entries(TRUST).map(([k,v]) => `<button class="chip" data-k="${k}" aria-pressed="true">${dot(k)}${v.name}</button>`).join('');
 $('legend').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
-  show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute('aria-pressed', show[b.dataset.k]); refresh(); };
+  show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute('aria-pressed', show[b.dataset.k]); refresh(); updateStatus(); };
 
 // ---- place search: OpenStreetMap Nominatim, with Photon as a backup ----------
 async function geocode(q){
@@ -293,17 +362,19 @@ trace('drawing ticks');
 drawTicks(); new ResizeObserver(drawTicks).observe($('ticks'));
 trace('ticks done');
 function syncYear(){ slider.value = toVal(year); $('yearInput').value = year; $('yearBig').textContent = fmtY(year); }
-slider.oninput = () => { year = Math.min(TODAY, toYear(+slider.value)); $('yearInput').value = year; refresh(); fetchWiki(); };
-$('yearInput').onchange = () => { const v = parseInt($('yearInput').value, 10); if (isNaN(v)) return; year = Math.max(-3000, Math.min(TODAY, v)); syncYear(); refresh(); fetchWiki(); };
-$('win').onchange = () => { refresh(); fetchWiki(); };
-let playing = null;
-function stopPlay(){ clearInterval(playing); playing = null; playingNow = false; $('play').textContent = '▶'; $('play').setAttribute('aria-label','Play through time'); fetchWiki(); }
+function yearChanged(){ refresh(); loadData(); loadLocal(); writeHash(); }
+slider.oninput = () => { year = Math.min(TODAY, toYear(+slider.value)); $('yearInput').value = year; yearChanged(); };
+$('yearInput').onchange = () => { const v = parseInt($('yearInput').value, 10); if (isNaN(v)) return; year = Math.max(-3000, Math.min(TODAY, v)); syncYear(); yearChanged(); };
+$('win').onchange = () => { refresh(); loadData(); loadLocal(); };
+let playing = null, playingNow = false;
+function stopPlay(){ clearInterval(playing); playing = null; playingNow = false; $('play').textContent = '▶'; $('play').setAttribute('aria-label','Play through time'); loadData(); loadLocal(); }
 $('play').onclick = () => {
   if (playing) return stopPlay();
   if (+slider.value >= 1000) slider.value = 0;
   playingNow = true; $('play').textContent = '❚❚'; $('play').setAttribute('aria-label','Pause');
   playing = setInterval(() => {
-    const v = Math.min(1000, +slider.value + 1); slider.value = v; slider.oninput();
+    const v = Math.min(1000, +slider.value + 1); slider.value = v;
+    year = Math.min(TODAY, toYear(v)); $('yearInput').value = year; refresh(); loadData(); writeHash();
     if (v >= 1000) stopPlay();
   }, 120);
 };

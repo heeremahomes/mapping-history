@@ -65,7 +65,7 @@ PREFIX schema: <http://schema.org/>
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   async function runQuery(query, log) {
-    for (let attempt = 1; attempt <= 5; attempt++) {
+    for (let attempt = 1; attempt <= 7; attempt++) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 300000);
       try {
@@ -81,8 +81,8 @@ PREFIX schema: <http://schema.org/>
         return json.results.bindings;
       } catch (err) {
         log(`  attempt ${attempt} failed: ${err.message}`);
-        if (attempt === 5) throw err;
-        await sleep(5000 * attempt);
+        if (attempt === 7) throw err;
+        await sleep(15000 * attempt); // rate limits clear after a minute or two
       } finally {
         clearTimeout(timer);
       }
@@ -148,7 +148,7 @@ PREFIX schema: <http://schema.org/>
       }
       counts[cat.key] = kept;
       log(`  ${kept} kept of ${bindings.length} rows in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-      await sleep(3000); // be polite to the service
+      await sleep(8000); // be polite to the service
     }
     // group into buckets, most notable first within each bucket
     const buckets = new Map();

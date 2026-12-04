@@ -95,3 +95,8 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 .notice .x{margin-left:auto;flex:none;width:36px;height:36px;border:0;border-radius:8px;background:#0000000d;font-size:20px;line-height:1}
 .spinner{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:2;padding:8px 14px;border-radius:18px;background:var(--paper);border:1px solid var(--line);font-size:14px;box-shadow:0 1px 4px #0002}
 .spinner[hidden]{display:none}
+
+/* category switches in the side panel */
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cat{min-height:34px;padding:4px 11px;border:1px solid var(--line);border-radius:17px;background:var(--bg);font-size:13px}
+.cat[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
