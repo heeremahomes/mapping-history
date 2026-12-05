@@ -138,5 +138,37 @@
       src: [W('Henry Hudson')],
       stops: [S('1609-04-04', 'Leaves Amsterdam', 52.37, 4.90), S('1609-07-02', 'Off Newfoundland', 46.50, -54.00), S('1609-09-03', 'Enters New York Bay', 40.50, -74.02),
               S('1609-09-19', 'Reaches the Albany area', 42.65, -73.75), S('1609-11-07', 'Arrives at Dartmouth, England', 50.35, -3.58)] }
+    ,
+    // ---- lives with Michigan ties -------------------------------------------------
+    { id: 'henry-ford-life', t: 'Henry Ford: from the farm to Fordlândia', cat: 'milestone', people: ['Henry Ford'],
+      d: 'Henry Ford grew up on a Dearborn farm, built his first car in Detroit, founded Ford Motor Company, built the Highland Park and Rouge plants, and even tried to build a rubber town in the Amazon.',
+      src: [W('Henry Ford'), W('Fordlândia')],
+      stops: [S('1863-07-30', 'Born on a farm in Springwells Township (Dearborn)', 42.31, -83.21), S('1879-12-01', 'Moves to Detroit as an apprentice machinist', 42.33, -83.05),
+              S('1896-06-04', 'Tests the Quadricycle', 42.3345, -83.0505), S('1903-06-16', 'Founds Ford Motor Company', 42.36, -83.03),
+              S('1910-01-01', 'Opens the Highland Park plant; the moving assembly line follows', 42.4135, -83.0995), S('1917-01-01', 'Begins the River Rouge complex', 42.30, -83.16),
+              S('1928-01-01', 'Starts Fordlândia in the Brazilian Amazon', -3.83, -55.50), S('1947-04-07', 'Dies at Fair Lane, Dearborn', 42.317, -83.234)] },
+
+    { id: 'malcolm-x-life', t: 'Malcolm X: from Lansing to Harlem', cat: 'politics', people: ['Malcolm X'],
+      d: 'Malcolm X grew up partly in Lansing, Michigan, where his family’s home was burned. He became the best-known voice of the Nation of Islam, broke with it, made the pilgrimage to Mecca, and was assassinated in New York.',
+      src: [W('Malcolm X')],
+      stops: [S('1925-05-19', 'Born in Omaha', 41.26, -95.94), S('1928-01-01', 'Family moves to Lansing, Michigan', 42.73, -84.55),
+              S('1941-01-01', 'Moves to Boston', 42.36, -71.06), S('1946-02-01', 'Prison in Massachusetts, where he joins the Nation of Islam', 42.38, -71.07),
+              S('1952-08-01', 'Detroit, Temple No. 1', 42.36, -83.08), S('1954-06-01', 'Minister of Temple No. 7 in Harlem', 40.81, -73.95),
+              S('1964-04-01', 'Pilgrimage to Mecca', 21.42, 39.83), S('1965-02-21', 'Assassinated at the Audubon Ballroom', 40.8434, -73.9393)] },
+
+    { id: 'rosa-parks-life', t: 'Rosa Parks: from Montgomery to Detroit', cat: 'politics', people: ['Rosa Parks'],
+      d: 'After her arrest on a Montgomery bus sparked the bus boycott, Rosa Parks lost her job and received threats, and moved north. She lived the rest of her life in Detroit.',
+      src: [W('Rosa Parks')],
+      stops: [S('1913-02-04', 'Born in Tuskegee, Alabama', 32.43, -85.69), S('1955-12-01', 'Arrested on a Montgomery bus', 32.377, -86.309),
+              S('1957-08-01', 'Leaves for Hampton, Virginia', 37.03, -76.35), S('1958-01-01', 'Settles in Detroit', 42.33, -83.05),
+              S('1965-03-01', 'Joins Congressman John Conyers’s Detroit office', 42.33, -83.05), S('2005-10-24', 'Dies in Detroit', 42.36, -83.07)] },
+
+    { id: 'hemingway-life', t: 'Ernest Hemingway: Michigan summers to Key West and Cuba', cat: 'milestone', people: ['Ernest Hemingway'],
+      d: 'Hemingway spent boyhood summers at his family’s cottage on Walloon Lake in northern Michigan, the setting of his Nick Adams stories, before war, Paris, Key West, Spain and Cuba.',
+      src: [W('Ernest Hemingway')],
+      stops: [S('1899-07-21', 'Born in Oak Park, Illinois', 41.885, -87.784), S('1900-07-01', 'Summers at Windemere on Walloon Lake, Michigan', 45.27, -84.94),
+              S('1917-10-01', 'Reporter at the Kansas City Star', 39.10, -94.58), S('1918-07-08', 'Wounded at Fossalta di Piave, Italy', 45.64, 12.50),
+              S('1921-12-01', 'Paris', 48.85, 2.34), S('1928-04-01', 'Key West', 24.55, -81.80), S('1937-03-01', 'Reporting the Spanish Civil War, Madrid', 40.42, -3.70),
+              S('1939-04-01', 'Finca Vigía, Cuba', 23.07, -82.30), S('1961-07-02', 'Dies in Ketchum, Idaho', 43.68, -114.36)] }
   ]);
 })();
