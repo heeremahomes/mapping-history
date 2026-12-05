@@ -30,10 +30,12 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
       roots: ['Q3839081','Q8065','Q171558','Q168983','Q179057','Q44512','Q168247'] },
     { key: 'politics', name: 'Politics & society', minLinks: 3, deepLinks: 0, regionLinks: 0, kind: 'event',
       roots: ['Q131569','Q273120','Q124757','Q10931','Q2223653','Q3882219','Q49776','Q172754'] },
-    { key: 'other', name: 'Other events', minLinks: 8, deepLinks: 2, regionLinks: 0, kind: 'other', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
+    { key: 'other', name: 'Other events', minLinks: 8, deepLinks: 2, regionLinks: 0, kind: 'other',
+      slices: [[-3000, 1799], [1800, 1899], [1900, 1929], [1930, 1949], [1950, 1969], [1970, 1989], [1990, 2005], [2006, 2026]] },
     { key: 'building', name: 'Buildings & landmarks', minLinks: 12, deepLinks: 4, regionLinks: 0, kind: 'building', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
     { key: 'place', name: 'Towns & cities founded', minLinks: 15, deepLinks: 5, regionLinks: 0, kind: 'place', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
-    { key: 'michigan', name: 'Michigan local history', regionOnly: true, regionLinks: 0, kind: 'any' }
+    { key: 'michigan', name: 'Michigan local history', regionOnly: true, regionLinks: 0, kind: 'any',
+      regionSlices: [[-3000, 1899], [1900, 1979], [1980, 2026]] }
   ];
 
   // The region that gets the deep treatment: anything Wikidata places in Michigan (P131).
@@ -75,6 +77,23 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }
 }`;
     }
+    if (cat.kind === 'other' || cat.kind === 'any') {
+      // Catch-all kinds are asked without grouping (much lighter on QLever); duplicates are dropped later.
+      const sl = links === 0
+        ? `OPTIONAL { ?item wikibase:sitelinks ?s0 } BIND(COALESCE(?s0, 0) AS ?s)`
+        : `?item wikibase:sitelinks ?s . FILTER(?s >= ${links})`;
+      const dates = cat.kind === 'other' ? 'wdt:P585' : 'wdt:P571|wdt:P585|wdt:P580|wdt:P1619';
+      return `${PREFIX}SELECT ?item ?l ?c ?d ?s ?t ?a WHERE {
+  ${region ? regionFilter(region, '?item') : ''}
+  ${sl}
+  ?item ${dates} ?d ; wdt:P625 ?c .
+  ${slice ? `FILTER(YEAR(?d) >= ${slice[0]} && YEAR(?d) <= ${slice[1]})` : ''}
+  ?item rdfs:label ?l . FILTER(LANG(?l) = "en")
+  FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
+  OPTIONAL { ?item wdt:P31 ?ty . ?ty rdfs:label ?t . FILTER(LANG(?t) = "en") }
+  OPTIONAL { ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }
+}`;
+    }
     let body;
     if (cat.kind === 'event') {
       body = `VALUES ?root { ${cat.roots.map(q => 'wd:' + q).join(' ')} }
@@ -85,19 +104,9 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
       body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q811979 .
   ?item wdt:P625 ?coord .
   ?item wdt:P571|wdt:P1619 ?date .`;
-    } else if (cat.kind === 'other') {
-      body = `?item wdt:P625 ?coord ; wdt:P585 ?date .
-  OPTIONAL { ?item wdt:P31 ?typeItem }
-  MINUS { ?item wdt:P31 wd:Q5 }`;
     } else if (cat.kind === 'place') {
       body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q486972 .
   ?item wdt:P625 ?coord ; wdt:P571 ?date .`;
-    } else {
-      // anything else with a place and a date: companies, schools, churches, teams, newspapers, events…
-      body = `?item wdt:P625 ?coord .
-  ?item wdt:P571|wdt:P585|wdt:P580|wdt:P1619 ?date .
-  OPTIONAL { ?item wdt:P31 ?typeItem }
-  MINUS { ?item wdt:P31 wd:Q5 }`;
     }
     return `${PREFIX}${SELECT}
   ${body}
@@ -190,12 +199,17 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
         }
         // the deep regional pass (worldwide rows come first, so they win any duplicates)
         for (const region of ['state']) { // the coordinate box is too slow on QLever; kept in regionFilter for reference
-          await sleep(pauseMs);
-          try {
-            const part = await runQuery(queryFor(cat, { region }), log);
-            log(`  ${REGION.name} (${region}): ${part.length} rows`);
-            bindings.push(...part);
-          } catch (err) { log(`  ${REGION.name} (${region}) failed: ${err.message}`); }
+          for (const sl of (cat.regionSlices || [null])) {
+            await sleep(pauseMs);
+            try {
+              const part = await runQuery(queryFor(cat, { region, slice: sl }), log);
+              log(`  ${REGION.name} (${region}${sl ? ' ' + sl.join('–') : ''}): ${part.length} rows`);
+              bindings.push(...part);
+            } catch (err) {
+              log(`  ${REGION.name} (${region}${sl ? ' ' + sl.join('–') : ''}) failed: ${err.message}; keeping earlier data for this category`);
+              if (!failed.includes(cat.key)) failed.push(cat.key);
+            }
+          }
         }
       }
       catch (err) { log(`  FAILED: ${err.message}`); counts[cat.key] = 'failed'; failed.push(cat.key); await sleep(pauseMs); continue; }
@@ -239,7 +253,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
           rows.push([r[0], r[1], r[2], r[3], r[4], ci, typeIdx.get(tname), r[7], r[8], r[9] || 0]);
           n++;
         }
-        counts[key] = `${n} (kept from previous build)`;
+        counts[key] = (typeof counts[key] === 'number' ? counts[key] + ' + ' : '') + `${n} kept from previous build`;
         log(`  ${CATEGORIES[ci].name}: kept ${n} rows from the previous build`);
       }
     }
