@@ -31,10 +31,12 @@ const TYPE_TO_CAT = {
   'Memory':'memory'
 };
 const catOfOurs = e => e.cat || TYPE_TO_CAT[e.type] || (e.mine ? 'memory' : 'milestone');
-const dec = d => { const [y, m, dd] = d.split('-').map(Number); return y + ((m || 1) - 1) / 12 + ((dd || 1) - 1) / 365; };
+const ymd = d => { const m = /^(-?\d+)-(\d+)-(\d+)/.exec(d); return m ? [+m[1], +m[2], +m[3]] : [0, 1, 1]; };
+const dec = d => { const [y, m, dd] = ymd(d); return y + (m - 1) / 12 + (dd - 1) / 365; };
+const yr = d => ymd(d)[0];
 for (const r of (window.ROUTES || [])){
   const first = r.stops[0], last = r.stops[r.stops.length - 1];
-  window.CURATED.push({id: 'rt-' + r.id, t: r.t, y: +first.d.slice(0, 4), until: +last.d.slice(0, 4), lat: first.lat, lon: first.lon,
+  window.CURATED.push({id: 'rt-' + r.id, t: r.t, y: yr(first.d), until: yr(last.d), lat: first.lat, lon: first.lon,
     trust: 'ok', cat: r.cat, type: 'Journey', d: r.d, src: r.src, route: r});
 }
 for (const e of window.CURATED) e.cat = catOfOurs(e);
@@ -433,14 +435,14 @@ function drawConnections(e, res){
     const born = pts.find(([l]) => l.rel === 'Born');
     const steps = [{y: e.y, c: born ? [born[0].lon, born[0].lat] : A, t: 'Born' + (born ? ': ' + born[0].t : ''), i: born ? born[1] : null}];
     for (const [l, i] of pts) if (l.y !== null && !l.human && EVENT_RELS.has(l.rel)) steps.push({y: l.y, c: [l.lon, l.lat], t: l.t, i});
-    for (const r of routesFor(e)) for (const s of r.stops) steps.push({y: dec(s.d), c: [s.lon, s.lat], t: s.t, i: null, yr: +s.d.slice(0, 4)});
+    for (const r of routesFor(e)) for (const s of r.stops) steps.push({y: dec(s.d), c: [s.lon, s.lat], t: s.t, i: null, yr: yr(s.d)});
     if (res.death) steps.push({y: res.death.y ?? 1e9, c: [res.death.lon, res.death.lat], t: 'Died' + (res.death.t ? ': ' + res.death.t : ''), i: null, last: true});
     steps.sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || a.y - b.y);
     if (steps.length > 1) feats.push({type:'Feature', properties:{role:'path'}, geometry:{type:'LineString', coordinates: unwrap(steps.map(s => s.c))}});
     steps.forEach((s, n) => {
       if (s.i !== null) onPath.add(s.i);
       feats.push({type:'Feature', properties:{role:'pt', color:'#111111', i: s.i ?? -1, sl: 1e6 - n, num: n + 1, showLabel: true,
-        label: `${n + 1}. ${s.yr ? s.yr + ' ' : (s.y !== null && s.y < 1e9 ? fmtY(s.y) + ' ' : '')}${s.t}`}, geometry:{type:'Point', coordinates: s.c}});
+        label: `${n + 1}. ${s.yr != null ? fmtY(s.yr) + ' ' : (s.y !== null && s.y < 1e9 ? fmtY(s.y) + ' ' : '')}${s.t}`}, geometry:{type:'Point', coordinates: s.c}});
     });
   }
   // everything else: dashed spokes; only the best-known get a label (hover shows the rest)
@@ -461,14 +463,14 @@ function showRoute(e){
   $('conn').innerHTML = `<h3>Route (${r.stops.length} stops)</h3>
     <p class="tiny">Lines join the stops in order; they don't trace the exact path. Some in-between dates are approximate.</p>
     <button class="ghost" id="connFit">Zoom map to the route</button>
-    ${r.stops.map((s, n) => `<button class="clink" data-n="${n}"><span class="y">${esc(s.d.slice(0, 4))}</span><span class="num">${n + 1}</span><span>${esc(s.t)}</span></button>`).join('')}
+    ${r.stops.map((s, n) => `<button class="clink" data-n="${n}"><span class="y">${esc(fmtY(yr(s.d)))}</span><span class="num">${n + 1}</span><span>${esc(s.t)}</span></button>`).join('')}
     ${(r.people || []).length ? `<p class="tiny" style="margin-top:10px">Travellers: ${r.people.map(esc).join(', ')}</p>` : ''}`;
   const coords = unwrap(r.stops.map(s => [s.lon, s.lat]));
   $('conn').onclick = ev => {
     const b = ev.target.closest('.clink'); if (b){ map.easeTo({center: coords[+b.dataset.n], zoom: Math.max(map.getZoom(), 6)}); return; }
     if (ev.target.id === 'connFit') map.fitBounds(coords.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0])), {padding: 60, maxZoom: 8});
   };
-  drawStops(r.stops.map((s, n) => ({c: coords[n], label: `${n + 1}. ${s.d.slice(0, 4)} ${s.t}`})), []);
+  drawStops(r.stops.map((s, n) => ({c: coords[n], label: `${n + 1}. ${fmtY(yr(s.d))} ${s.t}`})), []);
   map.fitBounds(coords.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0])), {padding: 60, maxZoom: 8});
 }
 // numbered path plus optional extra features
