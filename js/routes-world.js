@@ -88,5 +88,55 @@
       stops: [S('1860-05-05', 'Sails from Quarto near Genoa', 44.40, 9.02), S('1860-05-11', 'Lands at Marsala', 37.80, 12.44),
               S('1860-05-15', 'Battle of Calatafimi', 37.91, 12.86), S('1860-05-27', 'Takes Palermo', 38.12, 13.36),
               S('1860-07-20', 'Battle of Milazzo', 38.22, 15.24), S('1860-09-07', 'Enters Naples', 40.85, 14.27)] }
+    ,
+    { id: 'drake-1577', t: 'Drake sails around the world', cat: 'milestone', people: ['Francis Drake'],
+      d: 'Francis Drake raided Spanish ports along the Pacific coast of South America, claimed "Nova Albion" in California, and became the first captain to complete a circumnavigation in his own ship. Dates are approximate.',
+      src: [W("Francis Drake's circumnavigation")],
+      stops: [S('1577-12-13', 'Leaves Plymouth', 50.37, -4.14), S('1578-06-20', 'Port San Julián', -49.30, -67.70), S('1578-09-06', 'Through the Strait of Magellan', -53.50, -70.90),
+              S('1578-12-05', 'Raids Valparaíso', -33.05, -71.62), S('1579-02-15', 'Callao', -12.05, -77.15), S('1579-06-17', 'Nova Albion, California', 38.03, -122.95),
+              S('1579-11-03', 'The Moluccas', 0.79, 127.38), S('1580-03-01', 'Java', -8.00, 112.00), S('1580-06-18', 'Rounds the Cape of Good Hope', -34.36, 18.47),
+              S('1580-09-26', 'Home to Plymouth', 50.37, -4.14)] },
+
+    { id: 'cook-third-1776', t: 'Captain Cook’s third voyage', cat: 'disaster', people: ['James Cook'],
+      d: 'On his last voyage Cook became the first European to visit Hawaii, searched the North Pacific for a passage to the Atlantic, and was killed at Kealakekua Bay. Dates are approximate.',
+      src: [W('Third voyage of James Cook')],
+      stops: [S('1776-07-12', 'Leaves Plymouth', 50.37, -4.14), S('1776-10-18', 'Cape Town', -33.92, 18.42), S('1777-01-26', 'Tasmania', -43.30, 147.30),
+              S('1777-02-12', 'New Zealand', -41.10, 174.30), S('1777-08-13', 'Tahiti', -17.50, -149.50), S('1778-01-18', 'Reaches Hawaii (Kauai)', 21.95, -159.67),
+              S('1778-03-29', 'Nootka Sound, Vancouver Island', 49.60, -126.60), S('1778-08-18', 'Blocked by ice beyond the Bering Strait', 70.70, -161.70),
+              S('1779-02-14', 'Killed at Kealakekua Bay, Hawaii', 19.48, -155.93)] },
+
+    { id: 'napoleon-egypt-1798', t: 'Napoleon’s campaign in Egypt and Syria', cat: 'war', people: ['Napoleon'],
+      d: 'Napoleon sailed from Toulon, took Malta and Alexandria, won the Battle of the Pyramids, lost his fleet at the Nile, failed at Acre, and slipped back to France.',
+      src: [W('French invasion of Egypt and Syria')],
+      stops: [S('1798-05-19', 'Sails from Toulon', 43.12, 5.93), S('1798-06-11', 'Takes Malta', 35.90, 14.51), S('1798-07-01', 'Lands at Alexandria', 31.20, 29.92),
+              S('1798-07-21', 'Battle of the Pyramids', 30.03, 31.20), S('1798-08-01', 'Fleet destroyed at Aboukir Bay (Battle of the Nile)', 31.33, 30.07),
+              S('1799-03-07', 'Takes Jaffa', 32.05, 34.75), S('1799-05-20', 'Abandons the siege of Acre', 32.92, 35.07), S('1799-10-09', 'Lands back in France at Fréjus', 43.43, 6.74)] },
+
+    { id: 'de-soto-1539', t: 'Hernando de Soto’s expedition', cat: 'war', people: ['Hernando de Soto'],
+      d: 'Hernando de Soto led a Spanish army through what is now the southeastern United States, fighting Native nations along the way; he died on the Mississippi. The route is debated and dates are approximate.',
+      src: [W('Hernando de Soto')],
+      stops: [S('1539-05-30', 'Lands at Tampa Bay', 27.70, -82.60), S('1539-10-01', 'Winters at Anhaica (Tallahassee)', 30.44, -84.28),
+              S('1540-05-01', 'Cofitachequi, South Carolina', 34.25, -80.65), S('1540-10-18', 'Battle of Mabila, Alabama', 31.90, -87.20),
+              S('1541-06-18', 'Crosses the Mississippi', 34.60, -90.60), S('1542-05-21', 'Dies on the Mississippi', 33.40, -91.10)] },
+
+    { id: 'coronado-1540', t: 'Coronado’s search for the Seven Cities of Gold', cat: 'odd', people: ['Francisco Vázquez de Coronado'],
+      d: 'Francisco Vázquez de Coronado marched north from Mexico looking for the fabled Seven Cities of Gold. He found pueblos and plains instead, reaching as far as Kansas. Dates are approximate.',
+      src: [W('Francisco Vázquez de Coronado')],
+      stops: [S('1540-02-23', 'Leaves Compostela, Mexico', 21.23, -104.90), S('1540-07-07', 'Hawikuh, the first "city of gold", is a Zuni pueblo', 34.92, -108.92),
+              S('1540-12-01', 'Winters at Tiguex on the Rio Grande', 35.33, -106.55), S('1541-05-25', 'Palo Duro Canyon, Texas', 34.94, -101.66),
+              S('1541-07-01', 'Quivira, Kansas', 38.36, -98.20), S('1542-06-01', 'Back in Mexico', 21.23, -104.90)] },
+
+    { id: 'cartier-1535', t: 'Cartier sails up the St. Lawrence', cat: 'milestone', people: ['Jacques Cartier'],
+      d: 'On his second voyage Jacques Cartier sailed up the St. Lawrence River to the Iroquoian towns of Stadacona (Quebec City) and Hochelaga (Montreal), and wintered there. Dates are approximate.',
+      src: [W('Jacques Cartier')],
+      stops: [S('1535-05-19', 'Leaves Saint-Malo', 48.65, -2.01), S('1535-08-10', 'Enters the Gulf of St. Lawrence', 49.50, -63.00),
+              S('1535-09-07', 'Stadacona (Quebec City)', 46.81, -71.21), S('1535-10-02', 'Hochelaga (Montreal)', 45.50, -73.58),
+              S('1535-11-01', 'Winters at Stadacona', 46.81, -71.21), S('1536-07-16', 'Back at Saint-Malo', 48.65, -2.01)] },
+
+    { id: 'hudson-1609', t: 'Henry Hudson sails up the Hudson River', cat: 'milestone', people: ['Henry Hudson'],
+      d: 'Sailing for the Dutch East India Company on the Halve Maen, Henry Hudson explored the river that now bears his name as far as present-day Albany. Dates are approximate.',
+      src: [W('Henry Hudson')],
+      stops: [S('1609-04-04', 'Leaves Amsterdam', 52.37, 4.90), S('1609-07-02', 'Off Newfoundland', 46.50, -54.00), S('1609-09-03', 'Enters New York Bay', 40.50, -74.02),
+              S('1609-09-19', 'Reaches the Albany area', 42.65, -73.75), S('1609-11-07', 'Arrives at Dartmouth, England', 50.35, -3.58)] }
   ]);
 })();
