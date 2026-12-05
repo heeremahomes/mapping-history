@@ -129,9 +129,17 @@
     ]);
     const links = [], seen = new Set();
     let death = null;
-    const add = l => { const k = l.qid + '|' + l.rel; if (seen.has(k) || l.qid === e.qid) return; seen.add(k); links.push(l); };
+    const add = l => {
+      if (l.qid === e.qid || seen.has(l.qid)) return;           // one entry per connected item
+      if (/^Q\d+$/.test(l.t)){                                   // no English name: use the Wikipedia title, else skip
+        const t = l.article ? decodeURIComponent(l.article.split('/wiki/')[1] || '').replace(/_/g, ' ') : '';
+        if (!t) return; l.t = t;
+      }
+      seen.add(l.qid); links.push(l);
+    };
     if (graph.status === 'fulfilled'){
-      for (const b of graph.value.results.bindings){
+      const rows = graph.value.results.bindings.slice().sort((a, b) => (a.dir.value === 'in') - (b.dir.value === 'in'));
+      for (const b of rows){
         const pid = b.p.value.split('/').pop(), dir = b.dir.value;
         if (dir === 'self'){ const p = pointOf(b.coord && b.coord.value); if (p) death = {y: yearOf(b.evdate && b.evdate.value), lat: p.lat, lon: p.lon, t: b.vLabel ? b.vLabel.value : ''}; continue; }
         const rel = pid === 'P4791' ? (dir === 'out' ? 'Commander' : 'Commanded') : (dir === 'out' ? OUT[pid] : IN[pid]);
