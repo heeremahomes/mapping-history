@@ -132,3 +132,5 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 .clink.more{display:none}
 .cshow{margin-top:6px;font-size:13px;min-height:34px}
 #connFit{margin:4px 0 6px}
+
+.clink .num{flex:none;width:20px;height:20px;border-radius:50%;background:#111;color:#fff;font-size:11px;display:grid;place-items:center}

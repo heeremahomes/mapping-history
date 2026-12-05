@@ -31,7 +31,19 @@ const TYPE_TO_CAT = {
   'Memory':'memory'
 };
 const catOfOurs = e => e.cat || TYPE_TO_CAT[e.type] || (e.mine ? 'memory' : 'milestone');
+const dec = d => { const [y, m, dd] = d.split('-').map(Number); return y + ((m || 1) - 1) / 12 + ((dd || 1) - 1) / 365; };
+for (const r of (window.ROUTES || [])){
+  const first = r.stops[0], last = r.stops[r.stops.length - 1];
+  window.CURATED.push({id: 'rt-' + r.id, t: r.t, y: +first.d.slice(0, 4), until: +last.d.slice(0, 4), lat: first.lat, lon: first.lon,
+    trust: 'ok', cat: r.cat, type: 'Journey', d: r.d, src: r.src, route: r});
+}
 for (const e of window.CURATED) e.cat = catOfOurs(e);
+// keep longitudes continuous so routes across the Pacific don't wrap the wrong way
+function unwrap(coords){ const out = []; let prev = null;
+  for (const [x, y] of coords){ let lx = x; if (prev !== null){ while (lx - prev > 180) lx -= 360; while (prev - lx > 180) lx += 360; } out.push([lx, y]); prev = lx; }
+  return out; }
+const routesFor = e => { if (!e.article) return []; const t = decodeURIComponent(e.article.split('/wiki/')[1] || '').replace(/_/g, ' ');
+  return (window.ROUTES || []).filter(r => (r.people || []).includes(t)); };
 
 // ---- time scale: deep time is squeezed, recent centuries get room ---------
 const ANCHORS = [[-3000,0],[0,110],[1000,220],[1500,320],[1800,520],[1900,720],[2026,1000]];
@@ -133,6 +145,13 @@ map.on('load', () => {
     if (deep !== lastDeep){ lastDeep = deep; loadData(); }
     refresh(); loadLocal(); writeHash();
   });
+  // journeys: faint lines while their years are on the timeline
+  map.addSource('routes', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+  map.addLayer({id:'route-lines', type:'line', source:'routes', layout:{'line-cap':'round','line-join':'round'},
+    paint:{'line-color':['get','color'], 'line-width':3, 'line-opacity':['*', 0.55, ['get','o']]}}, 'ev-sel');
+  map.on('click', 'route-lines', ev => { if (!map.queryRenderedFeatures(ev.point, {layers:['ev-dots','conn-pts']}).length) select(ev.features[0].properties.id, false); });
+  map.on('mouseenter','route-lines', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave','route-lines', () => map.getCanvas().style.cursor = '');
   // connections: lines and labelled points for whatever is selected
   map.addSource('conn', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'conn-spoke', type:'line', source:'conn', filter:['==',['get','role'],'spoke'],
@@ -140,14 +159,19 @@ map.on('load', () => {
   map.addLayer({id:'conn-path', type:'line', source:'conn', filter:['==',['get','role'],'path'],
     paint:{'line-color':'#111111', 'line-width':3, 'line-opacity':0.85}}, 'ev-sel');
   map.addLayer({id:'conn-pts', type:'circle', source:'conn', filter:['==',['get','role'],'pt'],
-    paint:{'circle-radius':6, 'circle-color':'#ffffff', 'circle-stroke-color':['get','color'], 'circle-stroke-width':3}});
-  map.addLayer({id:'conn-labels', type:'symbol', source:'conn', filter:['==',['get','role'],'pt'], layout:{
+    paint:{'circle-radius':['case',['has','num'],9,6], 'circle-color':['case',['has','num'],'#111111','#ffffff'], 'circle-stroke-color':['case',['has','num'],'#ffffff',['get','color']], 'circle-stroke-width':['case',['has','num'],2,3]}});
+  map.addLayer({id:'conn-nums', type:'symbol', source:'conn', filter:['all',['==',['get','role'],'pt'],['has','num']], layout:{
+    'text-field':['to-string',['get','num']], 'text-font':['Noto Sans Regular'], 'text-size':11, 'text-allow-overlap':true, 'text-ignore-placement':true},
+    paint:{'text-color':'#ffffff'}});
+  map.addLayer({id:'conn-labels', type:'symbol', source:'conn', filter:['all',['==',['get','role'],'pt'],['==',['get','showLabel'],true]], layout:{
     'text-field':['get','label'], 'text-font':['Noto Sans Regular'], 'text-size':12, 'text-offset':[0.8,0], 'text-anchor':'left',
     'text-max-width':16, 'symbol-sort-key':['-', 0, ['get','sl']]},
     paint:{'text-color':'#111111','text-halo-color':'#ffffff','text-halo-width':2}});
-  map.on('click', 'conn-pts', ev => { const i = ev.features[0].properties.i; if (connLinks[i]) openLink(connLinks[i]); });
-  map.on('mouseenter','conn-pts', () => map.getCanvas().style.cursor = 'pointer');
-  map.on('mouseleave','conn-pts', () => map.getCanvas().style.cursor = '');
+  map.on('click', 'conn-pts', ev => { const i = ev.features[0].properties.i; if (i >= 0 && connLinks[i]) openLink(connLinks[i]); });
+  const cpop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
+  map.on('mouseenter','conn-pts', ev => { map.getCanvas().style.cursor = 'pointer';
+    cpop.setLngLat(ev.features[0].geometry.coordinates).setHTML(esc(ev.features[0].properties.label)).addTo(map); });
+  map.on('mouseleave','conn-pts', () => { map.getCanvas().style.cursor = ''; cpop.remove(); });
   trace('labels layer + handlers added');
   status('Map ready');
   refresh(); loadData(); loadLocal();
@@ -188,6 +212,9 @@ function refresh(){
       w: e.trust === 'wiki' ? +Math.min(1, Math.log10((e.sl || 1) + 1) / 2.3).toFixed(3) : 0.6, sel: e.id === sel ? 1 : 0}}));
   const src = map.getSource && map.getSource('ev');
   if (src) src.setData({type:'FeatureCollection', features:feats});
+  const rsrc = map.getSource && map.getSource('routes');
+  if (rsrc) rsrc.setData({type:'FeatureCollection', features: window.CURATED.filter(e => e.route && show.ok && catOn(e) && vis(e)).map(e => ({type:'Feature',
+    properties:{id: e.id, color: colorOf(e.cat), o: vis(e)}, geometry:{type:'LineString', coordinates: unwrap(e.route.stops.map(s => [s.lon, s.lat]))}}))});
   $('yearBig').textContent = fmtY(year);
   if (!sel && !adding) home();
   updateFilterCounts();
@@ -324,7 +351,7 @@ async function select(id, fly){
     ${e.src && e.src.length ? `<div class="tiny" style="margin-top:12px">Sources</div><ul class="src">${e.src.map(([n,u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>` : ''}
     ${e.src && !e.src.length && e.trust !== 'wiki' ? `<p class="tiny">No sources yet. ${e.trust === 'st' ? 'This is a personal account.' : 'Attaching one would mark it sourced.'}</p>` : ''}
     ${e.mine ? '<button class="ghost" id="del" style="margin-top:10px">Remove my memory</button>' : ''}
-    ${e.qid ? '<div class="sect" id="conn"><h3>Connections</h3><p class="tiny">Finding connections…</p></div>' : ''}
+    ${e.route ? '<div class="sect" id="conn"></div>' : e.qid ? '<div class="sect" id="conn"><h3>Connections</h3><p class="tiny">Finding connections…</p></div>' : ''}
     <div class="sect"><h3>Discussion (${cm.length})</h3>
       ${cm.map(c => `<div class="cm"><b>${esc(c.by)}</b> <small>${esc(c.at)}</small><div>${esc(c.txt)}</div></div>`).join('') || '<div class="tiny">No comments yet.</div>'}
       <form id="cf"><label for="ct">Add a comment</label><textarea id="ct" placeholder="Know more? Have a source? Say so here."></textarea><button class="primary">Post</button></form>
@@ -334,7 +361,7 @@ async function select(id, fly){
   $('cf').onsubmit = ev => { ev.preventDefault(); const v = $('ct').value.trim(); if (!v) return;
     Store.addComment(id, {by:'You', at:new Date().toLocaleDateString(), txt:v}); select(id); };
   if ($('del')) $('del').onclick = () => { Store.removeMemory(id); sel = null; refresh(); };
-  if (e.qid) showConnections(e); else clearConnections();
+  if (e.route) showRoute(e); else if (e.qid) showConnections(e); else clearConnections();
   if (!e.d && e.article){
     try {
       const s = await Wikidata.summary(e.article);
@@ -376,16 +403,18 @@ async function showConnections(e){
   const groups = new Map();
   links.forEach((l, i) => { if (!groups.has(l.rel)) groups.set(l.rel, []); groups.get(l.rel).push([l, i]); });
   const onMap = links.filter(l => l.lat !== null).length;
-  $('conn').innerHTML = `<h3>Connections</h3>` + (links.length ? `
-    <p class="tiny">${links.length} connection${links.length > 1 ? 's' : ''}${onMap ? `, ${onMap} on the map` : ''}. Click one to open it and see its own connections.</p>
+  const journeys = routesFor(e);
+  $('conn').innerHTML = `<h3>Connections</h3>` + (journeys.length ? `<div class="cgroup"><div class="crel">Journeys (on the numbered route)</div>${journeys.map(r => `<button class="clink" data-route="rt-${esc(r.id)}"><span class="y">${esc(r.stops[0].d.slice(0, 4))}</span><img class="ico" src="${HMIcons.url(r.cat, 'ok')}" alt=""><span>${esc(r.t)}</span></button>`).join('')}</div>` : '') + (links.length ? `
+    <p class="tiny">${links.length} connection${links.length > 1 ? 's' : ''}${onMap ? `, ${onMap} with a location` : ''}. ${e.cat === 'people' ? 'The black numbered line is their route through life, in date order.' : 'People are listed here; click one to see their route.'} Click any connection to open it.</p>
     ${onMap ? '<button class="ghost" id="connFit">Zoom map to these</button>' : ''}
     ${[...groups].map(([rel, items]) => `<div class="cgroup"><div class="crel">${esc(rel)}</div>
       ${items.map(([l, i], n) => `<button class="clink${n >= 12 ? ' more' : ''}" data-i="${i}" ${l.lat === null ? 'disabled title="No location on record"' : ''}>
         <span class="y">${l.y !== null ? esc(fmtY(l.y)) : ''}</span><img class="ico" src="${HMIcons.url(catForLink(l), 'wiki')}" alt=""><span>${esc(l.t)}</span></button>`).join('')}
       ${items.length > 12 ? `<button class="ghost cshow" data-rel="${esc(rel)}">Show all ${items.length}</button>` : ''}</div>`).join('')}`
-    : `<p class="tiny">${res.ok ? 'No connections on record yet.' : 'Couldn’t load connections right now.'}</p>`);
+    : `<p class="tiny">${res.ok ? (journeys.length ? '' : 'No connections on record yet.') : 'Couldn’t load connections right now.'}</p>`);
   $('conn').onclick = ev => {
-    const b = ev.target.closest('.clink'); if (b && !b.disabled){ openLink(connLinks[+b.dataset.i]); return; }
+    const b = ev.target.closest('.clink'); if (b && b.dataset.route){ select(b.dataset.route, true); return; }
+    if (b && !b.disabled){ openLink(connLinks[+b.dataset.i]); return; }
     const s = ev.target.closest('.cshow'); if (s){ s.closest('.cgroup').querySelectorAll('.more').forEach(x => x.classList.remove('more')); s.remove(); }
     if (ev.target.id === 'connFit') fitConnections(e);
   };
@@ -394,22 +423,62 @@ async function showConnections(e){
 
 function drawConnections(e, res){
   const feats = [], A = [e.lon, e.lat];
-  const pts = connLinks.map((l, i) => [l, i]).filter(([l]) => l.lat !== null);
-  // a person's life in order: birth, then dated events, then death
-  if (e.cat === 'people'){
-    const steps = [[e.y, A], ...pts.filter(([l]) => l.y !== null && !l.human && EVENT_RELS.has(l.rel)).map(([l]) => [l.y, [l.lon, l.lat]])];
-    if (res.death) steps.push([res.death.y ?? 1e9, [res.death.lon, res.death.lat]]);
-    steps.sort((a, b) => a[0] - b[0]);
-    if (steps.length > 1) feats.push({type:'Feature', properties:{role:'path'}, geometry:{type:'LineString', coordinates: steps.map(s => s[1])}});
+  const isPerson = e.cat === 'people';
+  // People linked to a battle or place sit at their birthplace, which says little about the event;
+  // list them in the panel instead of drawing lines. A person's own page draws their route.
+  const pts = connLinks.map((l, i) => [l, i]).filter(([l]) => l.lat !== null && (isPerson || !l.human));
+  const onPath = new Set();
+  if (isPerson){
+    // the route: birthplace, then dated events and places in order, then where they died
+    const born = pts.find(([l]) => l.rel === 'Born');
+    const steps = [{y: e.y, c: born ? [born[0].lon, born[0].lat] : A, t: 'Born' + (born ? ': ' + born[0].t : ''), i: born ? born[1] : null}];
+    for (const [l, i] of pts) if (l.y !== null && !l.human && EVENT_RELS.has(l.rel)) steps.push({y: l.y, c: [l.lon, l.lat], t: l.t, i});
+    for (const r of routesFor(e)) for (const s of r.stops) steps.push({y: dec(s.d), c: [s.lon, s.lat], t: s.t, i: null, yr: +s.d.slice(0, 4)});
+    if (res.death) steps.push({y: res.death.y ?? 1e9, c: [res.death.lon, res.death.lat], t: 'Died' + (res.death.t ? ': ' + res.death.t : ''), i: null, last: true});
+    steps.sort((a, b) => (a.last ? 1 : 0) - (b.last ? 1 : 0) || a.y - b.y);
+    if (steps.length > 1) feats.push({type:'Feature', properties:{role:'path'}, geometry:{type:'LineString', coordinates: unwrap(steps.map(s => s.c))}});
+    steps.forEach((s, n) => {
+      if (s.i !== null) onPath.add(s.i);
+      feats.push({type:'Feature', properties:{role:'pt', color:'#111111', i: s.i ?? -1, sl: 1e6 - n, num: n + 1, showLabel: true,
+        label: `${n + 1}. ${s.yr ? s.yr + ' ' : (s.y !== null && s.y < 1e9 ? fmtY(s.y) + ' ' : '')}${s.t}`}, geometry:{type:'Point', coordinates: s.c}});
+    });
   }
-  for (const [l, i] of pts){
+  // everything else: dashed spokes; only the best-known get a label (hover shows the rest)
+  const rest = pts.filter(([, i]) => !onPath.has(i));
+  const labelled = new Set(rest.slice().sort((a, b) => b[0].sl - a[0].sl).slice(0, isPerson ? 8 : 15).map(([, i]) => i));
+  for (const [l, i] of rest){
     const cat = catForLink(l), color = colorOf(cat);
     feats.push({type:'Feature', properties:{role:'spoke', color}, geometry:{type:'LineString', coordinates:[A, [l.lon, l.lat]]}});
-    feats.push({type:'Feature', properties:{role:'pt', color, i, sl: l.sl, label: (l.y !== null ? fmtY(l.y) + ' ' : '') + l.t + (l.human ? ' (born here)' : '')},
-      geometry:{type:'Point', coordinates:[l.lon, l.lat]}});
+    feats.push({type:'Feature', properties:{role:'pt', color, i, sl: l.sl, showLabel: labelled.has(i),
+      label: (l.y !== null ? fmtY(l.y) + ' ' : '') + l.t + (l.human ? ' (born here)' : '')}, geometry:{type:'Point', coordinates:[l.lon, l.lat]}});
   }
   const s = map.getSource('conn'); if (s) s.setData({type:'FeatureCollection', features:feats});
-  map.setPaintProperty('ev-dots', 'icon-opacity', pts.length ? ['*', ['get','o'], 0.35] : ['get','o']);
+  map.setPaintProperty('ev-dots', 'icon-opacity', feats.length ? ['*', ['get','o'], 0.35] : ['get','o']);
+}
+
+function showRoute(e){
+  const r = e.route; connFor = e.id; connLinks = [];
+  $('conn').innerHTML = `<h3>Route (${r.stops.length} stops)</h3>
+    <p class="tiny">Lines join the stops in order; they don't trace the exact path. Some in-between dates are approximate.</p>
+    <button class="ghost" id="connFit">Zoom map to the route</button>
+    ${r.stops.map((s, n) => `<button class="clink" data-n="${n}"><span class="y">${esc(s.d.slice(0, 4))}</span><span class="num">${n + 1}</span><span>${esc(s.t)}</span></button>`).join('')}
+    ${(r.people || []).length ? `<p class="tiny" style="margin-top:10px">Travellers: ${r.people.map(esc).join(', ')}</p>` : ''}`;
+  const coords = unwrap(r.stops.map(s => [s.lon, s.lat]));
+  $('conn').onclick = ev => {
+    const b = ev.target.closest('.clink'); if (b){ map.easeTo({center: coords[+b.dataset.n], zoom: Math.max(map.getZoom(), 6)}); return; }
+    if (ev.target.id === 'connFit') map.fitBounds(coords.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0])), {padding: 60, maxZoom: 8});
+  };
+  drawStops(r.stops.map((s, n) => ({c: coords[n], label: `${n + 1}. ${s.d.slice(0, 4)} ${s.t}`})), []);
+  map.fitBounds(coords.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0])), {padding: 60, maxZoom: 8});
+}
+// numbered path plus optional extra features
+function drawStops(steps, extra){
+  const feats = [];
+  if (steps.length > 1) feats.push({type:'Feature', properties:{role:'path'}, geometry:{type:'LineString', coordinates: steps.map(s => s.c)}});
+  steps.forEach((s, n) => feats.push({type:'Feature', properties:{role:'pt', color:'#111111', i: s.i ?? -1, sl: 1e6 - n, num: n + 1, showLabel: true, label: s.label},
+    geometry:{type:'Point', coordinates: s.c}}));
+  const src = map.getSource('conn'); if (src) src.setData({type:'FeatureCollection', features: feats.concat(extra)});
+  map.setPaintProperty('ev-dots', 'icon-opacity', ['*', ['get','o'], 0.35]);
 }
 
 function fitConnections(e){
