@@ -152,9 +152,11 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   async function runQuery(query, log) {
+    let timeouts = 0;
     for (let attempt = 1; attempt <= 5; attempt++) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 300000);
+      let wait = 15000 * attempt;
       try {
         const res = await fetch(ENDPOINT, {
           method: 'POST',
@@ -162,15 +164,19 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
           body: 'query=' + encodeURIComponent(query),
           signal: ctrl.signal
         });
-        if (res.status === 429 || res.status >= 500) throw new Error('HTTP ' + res.status);
-        if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()).slice(0, 300));
-        const json = await res.json();
-        if (!json.results) throw new Error(json.exception || 'no results in answer');
-        return json.results.bindings;
+        const text = await res.text();
+        let json = null; try { json = JSON.parse(text); } catch {}
+        if (json && json.results) return json.results.bindings;
+        const msg = (json && json.exception) || ('HTTP ' + res.status + ' ' + text.slice(0, 200));
+        // QLever answers 429 both for "over your time budget" and for "this query took too long"
+        const retryIn = /retry in (\d+)s/i.exec(msg);
+        if (retryIn) wait = (+retryIn[1] + 5) * 1000;
+        else if (/timed out/i.test(msg)) { timeouts++; wait = 60000; }
+        throw new Error(msg.slice(0, 160));
       } catch (err) {
         log(`  attempt ${attempt} failed: ${err.message}`);
-        if (attempt === 5) throw err;
-        await sleep((/429/.test(err.message) ? 45000 : 15000) * attempt); // rate limits clear after a minute or two
+        if (attempt === 5 || timeouts >= 2) throw err;     // a query that times out twice won't succeed on a third try
+        await sleep(wait);
       } finally {
         clearTimeout(timer);
       }
@@ -307,6 +313,22 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
         counts[key] = (typeof counts[key] === 'number' ? counts[key] + ' + ' : '') + `${n} kept from previous build`;
         log(`  ${CATEGORIES[ci].name}: kept ${n} rows from the previous build`);
       }
+    }
+    // If a catch-all query failed, its rows were spread over many kinds last time. Every regular kind
+    // was re-queried, so anything from the previous build that didn't come back this time is restored.
+    if (previous && failed.some(k => k === 'other' || k === 'michigan')) {
+      let n = 0;
+      for (const r of previous.rows) {
+        if (seen.has('Q' + r[0])) continue;
+        const key = previous.manifest.categories[r[5]] && previous.manifest.categories[r[5]].key;
+        const target = CATEGORIES.find(c => c.key === key && c.kind !== 'any') || CATEGORIES.find(c => c.key === classify(previous.manifest.types[r[6]]));
+        const tname = previous.manifest.types[r[6]] || '';
+        if (!typeIdx.has(tname)) { typeIdx.set(tname, types.length); types.push(tname); }
+        seen.add('Q' + r[0]);
+        rows.push([r[0], r[1], r[2], r[3], r[4], CATEGORIES.indexOf(target), typeIdx.get(tname), r[7], r[8], r[9] || 0]);
+        n++;
+      }
+      log(`  restored ${n} more rows from the previous build (catch-all query failed)`);
     }
     // final counts by kind (catch-all rows were sorted into other kinds)
     const finalCounts = {};
