@@ -1,74 +1,74 @@
-Build started 2026-12-05T02:39:40.141Z
-Previous build: 106289 rows
+Build started 2026-12-05T03:32:34.729Z
+Previous build: 237123 rows
 Querying Famous people born…
   -3000–1499: 6021 rows
   1500–1699: 2530 rows
-  attempt 1 failed: HTTP 429
   1700–1799: 2993 rows
   1800–1839: 2443 rows
-  1840–1869: 2973 rows
+  1840–1869: 2974 rows
   1870–1894: 4215 rows
+  attempt 1 failed: HTTP 429
   1895–1914: 4808 rows
   1915–1934: 6478 rows
   1935–1949: 7078 rows
-  attempt 1 failed: HTTP 429
   1950–1964: 8126 rows
-  attempt 1 failed: HTTP 429
   1965–1979: 10445 rows
-  attempt 1 failed: HTTP 429
   1980–2026: 17680 rows
-  attempt 1 failed: HTTP 429
   Michigan (state): 8045 rows
-  77427 kept of 83835 rows in 654.5s
+  77428 kept of 83836 rows in 478.9s
 Querying Odd stories…
-  attempt 1 failed: HTTP 429
   Michigan (state): 10 rows
-  7815 kept of 7830 rows in 84.8s
+  7815 kept of 7830 rows in 35.9s
 Querying Wars & battles…
   Michigan (state): 2 rows
-  13891 kept of 15508 rows in 36.6s
+  13891 kept of 15508 rows in 37.6s
 Querying Disasters…
   Michigan (state): 15 rows
-  3074 kept of 11454 rows in 34.9s
+  3074 kept of 11454 rows in 38.2s
 Querying Politics & society…
   Michigan (state): 4 rows
-  697 kept of 2152 rows in 39.2s
+  697 kept of 2152 rows in 34.5s
 Querying Other events…
-  -3000–1499: 2148 rows
+  -3000–1799: 5154 rows
+  1800–1899: 3353 rows
+  1900–1929: 2208 rows
   attempt 1 failed: HTTP 429
-  attempt 2 failed: HTTP 500
-  attempt 3 failed: HTTP 429
-  attempt 4 failed: HTTP 429
-  attempt 5 failed: HTTP 429
-  FAILED: HTTP 429
+  1930–1949: 2371 rows
+  attempt 1 failed: HTTP 429
+  1950–1969: 2269 rows
+  attempt 1 failed: HTTP 429
+  1970–1989: 3622 rows
+  attempt 1 failed: HTTP 429
+  1990–2005: 3909 rows
+  2006–2026: 10690 rows
+  Michigan (state): 45 rows
+  10462 kept of 33621 rows in 538.3s
 Querying Buildings & landmarks…
-  -3000–1499: 9533 rows
+  -3000–1499: 9534 rows
   1500–1799: 8773 rows
-  1800–1899: 13785 rows
+  1800–1899: 13786 rows
   1900–1949: 18425 rows
-  attempt 1 failed: HTTP 429
   1950–1989: 16372 rows
-  attempt 1 failed: HTTP 429
   1990–2026: 15471 rows
   Michigan (state): 1312 rows
-  81506 kept of 83671 rows in 345.3s
+  81475 kept of 83673 rows in 240.9s
 Querying Towns & cities founded…
-  -3000–1499: 7671 rows
+  -3000–1499: 7672 rows
+  attempt 1 failed: HTTP 429
   1500–1799: 15090 rows
+  attempt 1 failed: HTTP 429
   1800–1899: 14242 rows
+  attempt 1 failed: HTTP 429
   1900–1949: 9011 rows
   1950–1989: 5768 rows
-  attempt 1 failed: HTTP 429
   1990–2026: 2274 rows
-  Michigan (state): 338 rows
-  52713 kept of 54394 rows in 296.8s
-Querying Michigan local history…
   attempt 1 failed: HTTP 429
-  attempt 2 failed: HTTP 429
-  attempt 3 failed: HTTP 429
-  attempt 4 failed: HTTP 429
-  attempt 5 failed: HTTP 429
-  Michigan (state) failed: HTTP 429
-  0 kept of 0 rows in 608.2s
-Wrote 237123 events (160543 deep) in 130 files (15.5 MB).
-By category: {"people":77427,"odd":7815,"war":13891,"disaster":3074,"politics":697,"other":"failed","building":81506,"place":52713,"michigan":0}
+  Michigan (state): 338 rows
+  52711 kept of 54395 rows in 422.6s
+Querying Michigan local history…
+  Michigan (state -3000–1899): 1179 rows
+  Michigan (state 1900–1979): 2140 rows
+  Michigan (state 1980–2026): 921 rows
+  1500 kept of 4240 rows in 114.1s
+Wrote 249053 events (165778 deep) in 130 files (16.5 MB).
+By category: {"people":77428,"odd":7815,"war":13891,"disaster":3074,"politics":697,"other":10462,"building":81475,"place":52711,"michigan":1500}
