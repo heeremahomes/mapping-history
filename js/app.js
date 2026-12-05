@@ -406,7 +406,7 @@ async function showConnections(e){
   links.forEach((l, i) => { if (!groups.has(l.rel)) groups.set(l.rel, []); groups.get(l.rel).push([l, i]); });
   const onMap = links.filter(l => l.lat !== null).length;
   const journeys = routesFor(e);
-  $('conn').innerHTML = `<h3>Connections</h3>` + (journeys.length ? `<div class="cgroup"><div class="crel">Journeys (on the numbered route)</div>${journeys.map(r => `<button class="clink" data-route="rt-${esc(r.id)}"><span class="y">${esc(r.stops[0].d.slice(0, 4))}</span><img class="ico" src="${HMIcons.url(r.cat, 'ok')}" alt=""><span>${esc(r.t)}</span></button>`).join('')}</div>` : '') + (links.length ? `
+  $('conn').innerHTML = `<h3>Connections</h3>` + (journeys.length ? `<div class="cgroup"><div class="crel">Journeys (on the numbered route)</div>${journeys.map(r => `<button class="clink" data-route="rt-${esc(r.id)}"><span class="y">${esc(fmtY(yr(r.stops[0].d)))}</span><img class="ico" src="${HMIcons.url(r.cat, 'ok')}" alt=""><span>${esc(r.t)}</span></button>`).join('')}</div>` : '') + (links.length ? `
     <p class="tiny">${links.length} connection${links.length > 1 ? 's' : ''}${onMap ? `, ${onMap} with a location` : ''}. ${e.cat === 'people' ? 'The black numbered line is their route through life, in date order.' : 'People are listed here; click one to see their route.'} Click any connection to open it.</p>
     ${onMap ? '<button class="ghost" id="connFit">Zoom map to these</button>' : ''}
     ${[...groups].map(([rel, items]) => `<div class="cgroup"><div class="crel">${esc(rel)}</div>
