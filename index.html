@@ -6,7 +6,7 @@
 <title>History Mapped</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=12">
+<link rel="stylesheet" href="css/app.css?v=13">
 </head>
 <body>
 <div class="app">
@@ -47,7 +47,7 @@
 <script>
 // ---- Boot: load everything in order, with fallbacks and clear messages ----
 (function(){
-  var VERSION = '12';                       // bump this on every release so browsers fetch fresh files
+  var VERSION = '13';                       // bump this on every release so browsers fetch fresh files
   var LIVE = 'https://heeremahomes.github.io/mapping-history/';
   var ML = '5.9.0';
   var CDNS = ['https://unpkg.com/maplibre-gl@' + ML + '/dist/', 'https://cdn.jsdelivr.net/npm/maplibre-gl@' + ML + '/dist/'];
@@ -128,7 +128,7 @@
   loadCSS(CDNS.map(function(c){ return c + 'maplibre-gl.css'; }));
   loadScript(CDNS.map(function(c){ return c + 'maplibre-gl.js'; }), function(){
     HM_trace('map library loaded');
-    loadLocal(['js/icons.js', 'js/curated.js', 'js/curated-michigan.js', 'js/wikidata.js', 'js/data.js', 'js/store.js', 'js/app.js'], function(){ HM_trace('all scripts loaded'); });
+    loadLocal(['js/icons.js', 'js/curated.js', 'js/curated-michigan.js', 'js/wikidata.js', 'js/data.js', 'js/connections.js', 'js/store.js', 'js/app.js'], function(){ HM_trace('all scripts loaded'); });
   }, function(){
     status('Map can’t start');
     notice('The map library could not be downloaded. Check your internet connection, or whether an ad or content blocker is blocking unpkg.com and jsdelivr.net, then reload.', 'err');

@@ -122,3 +122,13 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 .cb .n{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
 .cb:has(input:not(:checked)) .ico,.cb:has(input:not(:checked)) .cn{opacity:.4}
 @media(max-width:900px){.catlist{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}}
+
+/* connections list */
+.cgroup{margin:10px 0 4px}
+.crel{font-size:12px;font-weight:600;color:var(--mute);text-transform:none;margin-bottom:2px}
+.clink{display:flex;gap:8px;align-items:center;width:100%;text-align:left;min-height:36px;padding:4px 2px;border:0;border-bottom:1px solid var(--line);background:none;font-size:14px}
+.clink .y{flex:none;width:60px;color:var(--mute);font-size:13px;text-align:right}
+.clink[disabled]{opacity:.5;cursor:default}
+.clink.more{display:none}
+.cshow{margin-top:6px;font-size:13px;min-height:34px}
+#connFit{margin:4px 0 6px}

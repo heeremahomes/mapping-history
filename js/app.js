@@ -58,7 +58,8 @@ let year = Math.max(-3000, Math.min(TODAY, start.year)), sel = null, adding = fa
 let dataEvents = [], dataIds = new Set(), wikiBox = [], shownList = [], inYears = 0, catCounts = {};
 const win = () => +$('win').value;
 const ours = () => [...window.CURATED, ...Store.memories().map(m => (m.cat = m.cat || 'memory', m))];
-const allEvents = () => [...ours(), ...dataEvents, ...wikiBox.filter(e => !dataIds.has(e.id))];
+let extraEvents = [];   // items opened from a connection that aren't in the loaded data
+const allEvents = () => [...ours(), ...dataEvents, ...wikiBox.filter(e => !dataIds.has(e.id)), ...extraEvents.filter(e => !dataIds.has(e.id))];
 const byId = id => allEvents().find(e => e.id === id);
 const catOn = e => showCat[e.cat || 'milestone'] !== false;
 
@@ -122,6 +123,7 @@ map.on('load', () => {
   });
   map.on('mouseleave','ev-dots', () => { map.getCanvas().style.cursor = adding ? 'crosshair' : ''; pop.remove(); });
   map.on('click', e => {
+    if (map.queryRenderedFeatures(e.point, {layers:['conn-pts']}).length) return;
     const hit = map.queryRenderedFeatures(e.point, {layers:['ev-dots']});
     if (hit.length && !adding){ select(hit[0].properties.id); return; }
     if (adding) openAdd(e.lngLat.lat, e.lngLat.lng);
@@ -131,6 +133,21 @@ map.on('load', () => {
     if (deep !== lastDeep){ lastDeep = deep; loadData(); }
     refresh(); loadLocal(); writeHash();
   });
+  // connections: lines and labelled points for whatever is selected
+  map.addSource('conn', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+  map.addLayer({id:'conn-spoke', type:'line', source:'conn', filter:['==',['get','role'],'spoke'],
+    paint:{'line-color':['get','color'], 'line-width':1.6, 'line-dasharray':[2,2], 'line-opacity':0.8}}, 'ev-sel');
+  map.addLayer({id:'conn-path', type:'line', source:'conn', filter:['==',['get','role'],'path'],
+    paint:{'line-color':'#111111', 'line-width':3, 'line-opacity':0.85}}, 'ev-sel');
+  map.addLayer({id:'conn-pts', type:'circle', source:'conn', filter:['==',['get','role'],'pt'],
+    paint:{'circle-radius':6, 'circle-color':'#ffffff', 'circle-stroke-color':['get','color'], 'circle-stroke-width':3}});
+  map.addLayer({id:'conn-labels', type:'symbol', source:'conn', filter:['==',['get','role'],'pt'], layout:{
+    'text-field':['get','label'], 'text-font':['Noto Sans Regular'], 'text-size':12, 'text-offset':[0.8,0], 'text-anchor':'left',
+    'text-max-width':16, 'symbol-sort-key':['-', 0, ['get','sl']]},
+    paint:{'text-color':'#111111','text-halo-color':'#ffffff','text-halo-width':2}});
+  map.on('click', 'conn-pts', ev => { const i = ev.features[0].properties.i; if (connLinks[i]) openLink(connLinks[i]); });
+  map.on('mouseenter','conn-pts', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave','conn-pts', () => map.getCanvas().style.cursor = '');
   trace('labels layer + handlers added');
   status('Map ready');
   refresh(); loadData(); loadLocal();
@@ -307,15 +324,17 @@ async function select(id, fly){
     ${e.src && e.src.length ? `<div class="tiny" style="margin-top:12px">Sources</div><ul class="src">${e.src.map(([n,u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>` : ''}
     ${e.src && !e.src.length && e.trust !== 'wiki' ? `<p class="tiny">No sources yet. ${e.trust === 'st' ? 'This is a personal account.' : 'Attaching one would mark it sourced.'}</p>` : ''}
     ${e.mine ? '<button class="ghost" id="del" style="margin-top:10px">Remove my memory</button>' : ''}
+    ${e.qid ? '<div class="sect" id="conn"><h3>Connections</h3><p class="tiny">Finding connections…</p></div>' : ''}
     <div class="sect"><h3>Discussion (${cm.length})</h3>
       ${cm.map(c => `<div class="cm"><b>${esc(c.by)}</b> <small>${esc(c.at)}</small><div>${esc(c.txt)}</div></div>`).join('') || '<div class="tiny">No comments yet.</div>'}
       <form id="cf"><label for="ct">Add a comment</label><textarea id="ct" placeholder="Know more? Have a source? Say so here."></textarea><button class="primary">Post</button></form>
       <div class="tiny" style="margin-top:6px">For now comments are saved in this browser only.</div>
     </div>`;
-  $('back').onclick = () => { sel = null; refresh(); };
+  $('back').onclick = () => { sel = null; clearConnections(); refresh(); };
   $('cf').onsubmit = ev => { ev.preventDefault(); const v = $('ct').value.trim(); if (!v) return;
     Store.addComment(id, {by:'You', at:new Date().toLocaleDateString(), txt:v}); select(id); };
   if ($('del')) $('del').onclick = () => { Store.removeMemory(id); sel = null; refresh(); };
+  if (e.qid) showConnections(e); else clearConnections();
   if (!e.d && e.article){
     try {
       const s = await Wikidata.summary(e.article);
@@ -323,6 +342,91 @@ async function select(id, fly){
       $('sum').innerHTML = s ? `${s.img ? `<img class="thumb" src="${esc(s.img)}" alt="">` : ''}<p>${esc(s.text)}</p>` : '';
     } catch { if ($('sum')) $('sum').innerHTML = ''; }
   }
+}
+
+// ---- connections ----------------------------------------------------------------
+let connLinks = [], connFor = null;
+const REL_ORDER = ['Born','Commanded','Commander','Fought in','Fought here','Took part in','Took part','Key event','Key event of','Part of','Includes',
+  'Lived','Lived here','Studied at','Worked for','Worked in','Played for','Died','Died here','Buried','Buried here','Born here'];
+const relRank = r => { const i = REL_ORDER.indexOf(r); return i < 0 ? 99 : i; };
+const EVENT_RELS = new Set(['Fought in','Commanded','Took part in','Key event','Lived','Worked in','Studied at','Worked for']);
+function catForLink(l){
+  if (l.human) return 'people';
+  if (/Fought|Command/.test(l.rel)) return 'war';
+  if (/Born|Died|Buried|Lived/.test(l.rel)) return 'place';
+  if (/Studied|Worked|Played|Designed|Made/.test(l.rel)) return 'building';
+  return 'other';
+}
+const colorOf = cat => (CATS.find(c => c.key === cat) || {}).color || '#555';
+
+function clearConnections(){
+  connLinks = []; connFor = null;
+  const s = map.getSource && map.getSource('conn'); if (s) s.setData({type:'FeatureCollection', features:[]});
+  if (map.getLayer && map.getLayer('ev-dots')) map.setPaintProperty('ev-dots', 'icon-opacity', ['get','o']);
+}
+
+async function showConnections(e){
+  connFor = e.id; connLinks = [];
+  let res;
+  try { res = await Connections.load(e); } catch (err){ res = {links: [], ok: false}; }
+  if (sel !== e.id || connFor !== e.id || !$('conn')) return;
+  const links = res.links.slice().sort((a, b) => relRank(a.rel) - relRank(b.rel) || (a.y ?? 1e9) - (b.y ?? 1e9) || b.sl - a.sl);
+  connLinks = links;
+  // side panel: grouped by relationship
+  const groups = new Map();
+  links.forEach((l, i) => { if (!groups.has(l.rel)) groups.set(l.rel, []); groups.get(l.rel).push([l, i]); });
+  const onMap = links.filter(l => l.lat !== null).length;
+  $('conn').innerHTML = `<h3>Connections</h3>` + (links.length ? `
+    <p class="tiny">${links.length} connection${links.length > 1 ? 's' : ''}${onMap ? `, ${onMap} on the map` : ''}. Click one to open it and see its own connections.</p>
+    ${onMap ? '<button class="ghost" id="connFit">Zoom map to these</button>' : ''}
+    ${[...groups].map(([rel, items]) => `<div class="cgroup"><div class="crel">${esc(rel)}</div>
+      ${items.map(([l, i], n) => `<button class="clink${n >= 12 ? ' more' : ''}" data-i="${i}" ${l.lat === null ? 'disabled title="No location on record"' : ''}>
+        <span class="y">${l.y !== null ? esc(fmtY(l.y)) : ''}</span><img class="ico" src="${HMIcons.url(catForLink(l), 'wiki')}" alt=""><span>${esc(l.t)}</span></button>`).join('')}
+      ${items.length > 12 ? `<button class="ghost cshow" data-rel="${esc(rel)}">Show all ${items.length}</button>` : ''}</div>`).join('')}`
+    : `<p class="tiny">${res.ok ? 'No connections on record yet.' : 'Couldn’t load connections right now.'}</p>`);
+  $('conn').onclick = ev => {
+    const b = ev.target.closest('.clink'); if (b && !b.disabled){ openLink(connLinks[+b.dataset.i]); return; }
+    const s = ev.target.closest('.cshow'); if (s){ s.closest('.cgroup').querySelectorAll('.more').forEach(x => x.classList.remove('more')); s.remove(); }
+    if (ev.target.id === 'connFit') fitConnections(e);
+  };
+  drawConnections(e, res);
+}
+
+function drawConnections(e, res){
+  const feats = [], A = [e.lon, e.lat];
+  const pts = connLinks.map((l, i) => [l, i]).filter(([l]) => l.lat !== null);
+  // a person's life in order: birth, then dated events, then death
+  if (e.cat === 'people'){
+    const steps = [[e.y, A], ...pts.filter(([l]) => l.y !== null && !l.human && EVENT_RELS.has(l.rel)).map(([l]) => [l.y, [l.lon, l.lat]])];
+    if (res.death) steps.push([res.death.y ?? 1e9, [res.death.lon, res.death.lat]]);
+    steps.sort((a, b) => a[0] - b[0]);
+    if (steps.length > 1) feats.push({type:'Feature', properties:{role:'path'}, geometry:{type:'LineString', coordinates: steps.map(s => s[1])}});
+  }
+  for (const [l, i] of pts){
+    const cat = catForLink(l), color = colorOf(cat);
+    feats.push({type:'Feature', properties:{role:'spoke', color}, geometry:{type:'LineString', coordinates:[A, [l.lon, l.lat]]}});
+    feats.push({type:'Feature', properties:{role:'pt', color, i, sl: l.sl, label: (l.y !== null ? fmtY(l.y) + ' ' : '') + l.t + (l.human ? ' (born here)' : '')},
+      geometry:{type:'Point', coordinates:[l.lon, l.lat]}});
+  }
+  const s = map.getSource('conn'); if (s) s.setData({type:'FeatureCollection', features:feats});
+  map.setPaintProperty('ev-dots', 'icon-opacity', pts.length ? ['*', ['get','o'], 0.35] : ['get','o']);
+}
+
+function fitConnections(e){
+  const b = new maplibregl.LngLatBounds([e.lon, e.lat], [e.lon, e.lat]);
+  for (const l of connLinks) if (l.lat !== null) b.extend([l.lon, l.lat]);
+  map.fitBounds(b, {padding: 60, maxZoom: 9});
+}
+
+function openLink(l){
+  if (!l || l.lat === null) return;
+  const id = 'wd-' + l.qid;
+  if (!byId(id)){
+    extraEvents.push({id, qid: l.qid, t: l.t, y: l.y ?? year, lat: l.lat, lon: l.lon, trust:'wiki', sl: l.sl,
+      cat: catForLink(l), type: l.human ? 'Born (shown at birthplace)' : l.rel, article: l.article});
+    if (extraEvents.length > 200) extraEvents.shift();
+  }
+  select(id, true);
 }
 
 // ---- add a memory ----------------------------------------------------------
@@ -417,7 +521,7 @@ $('play').onclick = () => {
     if (v >= 1000) stopPlay();
   }, 120);
 };
-document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (adding) setAdding(false); else if (sel){ sel = null; refresh(); } } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (adding) setAdding(false); else if (sel){ sel = null; clearConnections(); refresh(); } } });
 
 syncYear();
 trace('app.js init finished');
