@@ -1,69 +1,126 @@
-Build started 2026-12-05T04:22:55.806Z
+Build started 2026-12-05T13:41:32.125Z
 Previous build: 249053 rows
+Africa, Asia, Latin America & Oceania: 159 countries
 Querying Famous people born…
-  -3000–1499: 6021 rows
-  1500–1699: 2530 rows
+  -3000–1499: 6024 rows
+  1500–1699: 2531 rows
   1700–1799: 2993 rows
   1800–1839: 2443 rows
   1840–1869: 2974 rows
-  1870–1894: 4215 rows
+  1870–1894: 4214 rows
   1895–1914: 4808 rows
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
   1915–1934: 6478 rows
-  1935–1949: 7079 rows
+  1935–1949: 7077 rows
+  1950–1964: 8132 rows
   attempt 1 failed: HTTP 429
-  1950–1964: 8126 rows
-  1965–1979: 10445 rows
+  1965–1979: 10446 rows
   attempt 1 failed: HTTP 429
-  1980–2026: 17680 rows
-  Michigan (state): 8045 rows
-  77428 kept of 83837 rows in 537.8s
+  1980–2026: 17684 rows
+  Michigan: 8052 rows
+  Africa, Asia, Latin America & Oceania -3000–1499: 4391 rows
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1500–1699: 796 rows
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
+  attempt 3 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1700–1799: 752 rows
+  Africa, Asia, Latin America & Oceania 1800–1839: 756 rows
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
+  attempt 3 failed: HTTP 429
+  attempt 4 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1840–1869: 1203 rows
+  Africa, Asia, Latin America & Oceania 1870–1894: 2096 rows
+  Africa, Asia, Latin America & Oceania 1895–1914: 3190 rows
+  attempt 1 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1915–1934: 4853 rows
+  Africa, Asia, Latin America & Oceania 1935–1949: 5729 rows
+  Africa, Asia, Latin America & Oceania 1950–1964: 7547 rows
+  Africa, Asia, Latin America & Oceania 1965–1979: 10541 rows
+  Africa, Asia, Latin America & Oceania 1980–2026: 23259 rows
+  117693 kept of 148969 rows in 2026.9s
 Querying Odd stories…
   attempt 1 failed: HTTP 429
-  Michigan (state): 10 rows
-  7815 kept of 7830 rows in 83.2s
+  attempt 2 failed: HTTP 429
+  attempt 3 failed: HTTP 429
+  attempt 4 failed: HTTP 429
+  Michigan: 10 rows
+  7818 kept of 7833 rows in 497.1s
 Querying Wars & battles…
-  Michigan (state): 2 rows
-  13891 kept of 15508 rows in 42.4s
-Querying Disasters…
-  Michigan (state): 15 rows
-  3074 kept of 11454 rows in 41.1s
-Querying Politics & society…
-  Michigan (state): 4 rows
-  697 kept of 2152 rows in 40.1s
-Querying Other events…
-  -3000–1799: 5154 rows
-  1800–1899: 3353 rows
-  1900–1929: 2208 rows
-  1930–1949: 2371 rows
-  1950–1969: 2269 rows
-  1970–1989: 3622 rows
-  1990–2005: 3909 rows
-  2006–2026: 10690 rows
-  Michigan (state): 45 rows
-  10462 kept of 33621 rows in 412.7s
-Querying Buildings & institutions…
-  -3000–1499: 9534 rows
   attempt 1 failed: HTTP 429
-  1500–1799: 8773 rows
-  1800–1899: 13786 rows
-  1900–1949: 18425 rows
-  1950–1989: 16372 rows
-  1990–2026: 15471 rows
-  Michigan (state): 1312 rows
-  81475 kept of 83673 rows in 297.4s
+  Michigan: 2 rows
+  13891 kept of 15508 rows in 87.1s
+Querying Disasters…
+  Michigan: 15 rows
+  3074 kept of 11457 rows in 43.1s
+Querying Politics & society…
+  attempt 1 failed: HTTP 429
+  Michigan: 4 rows
+  697 kept of 2152 rows in 94.7s
+Querying Other events…
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 500
+  attempt 3 failed: HTTP 429
+  attempt 4 failed: HTTP 429
+  attempt 5 failed: HTTP 429
+  FAILED: HTTP 429
+Querying Buildings & institutions…
+  -3000–1499: 9535 rows
+  1500–1799: 8775 rows
+  1800–1899: 13787 rows
+  1900–1949: 18427 rows
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
+  attempt 3 failed: HTTP 429
+  1950–1989: 16370 rows
+  attempt 1 failed: HTTP 429
+  1990–2026: 15475 rows
+  Michigan: 1820 rows
+  attempt 1 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania -3000–1799: 12943 rows
+  attempt 1 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1800–1899: 11985 rows
+  attempt 1 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1900–1929: 16946 rows
+  Africa, Asia, Latin America & Oceania 1930–1959: 15584 rows
+  Africa, Asia, Latin America & Oceania 1960–1989: 19730 rows
+  attempt 1 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1990–2026: 34404 rows
+  125526 kept of 195781 rows in 1066.4s
 Querying Towns & cities founded…
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
   -3000–1499: 7672 rows
   1500–1799: 15090 rows
-  1800–1899: 14242 rows
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
+  1800–1899: 14244 rows
   1900–1949: 9011 rows
   1950–1989: 5768 rows
-  1990–2026: 2274 rows
-  Michigan (state): 338 rows
-  52711 kept of 54395 rows in 245.1s
+  1990–2026: 2275 rows
+  Michigan: 410 rows
+  Africa, Asia, Latin America & Oceania -3000–1799: 2642 rows
+  Africa, Asia, Latin America & Oceania 1800–1899: 2880 rows
+  Africa, Asia, Latin America & Oceania 1900–1929: 1479 rows
+  attempt 1 failed: HTTP 429
+  Africa, Asia, Latin America & Oceania 1930–1959: 3135 rows
+  Africa, Asia, Latin America & Oceania 1960–1989: 2247 rows
+  Africa, Asia, Latin America & Oceania 1990–2026: 2337 rows
+  54512 kept of 69190 rows in 815.9s
 Querying Michigan (sorted into the kinds above)…
-  Michigan (state -3000–1899): 1179 rows
-  Michigan (state 1900–1979): 2140 rows
-  Michigan (state 1980–2026): 921 rows
-  1500 kept of 4240 rows in 126.0s
-Wrote 249053 events (167169 deep) in 130 files (16.5 MB).
-By category: {"people":77428,"odd":7815,"war":13940,"disaster":4345,"politics":846,"other":2748,"building":82931,"place":52822,"culture":6178}
+  Michigan -3000–1899: 1179 rows
+  Michigan 1900–1979: 2140 rows
+  attempt 1 failed: HTTP 500
+  attempt 2 failed: HTTP 429
+  attempt 3 failed: HTTP 429
+  attempt 4 failed: HTTP 429
+  attempt 5 failed: HTTP 429
+  Michigan 1980–2026 failed: HTTP 429; keeping earlier data for this category
+  1045 kept of 3319 rows in 617.6s
+  Other events: kept 2663 rows from the previous build
+  Michigan (sorted into the kinds above): kept 0 rows from the previous build
+Wrote 326919 events (249491 deep) in 130 files (21.3 MB).
+By category: {"people":117693,"odd":7818,"war":13891,"disaster":3077,"politics":697,"building":126393,"place":54596,"other":2737,"culture":17,"other (query)":"2663 kept from previous build","michigan (query)":"1045 + 0 kept from previous build"}
