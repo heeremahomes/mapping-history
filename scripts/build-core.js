@@ -11,25 +11,40 @@ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX schema: <http://schema.org/>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
 `;
 
   // Categories, in priority order: an item that fits two categories goes in the first.
-  // minLinks = how many Wikipedia language editions must cover it (a measure of notability).
+  // minLinks = how many Wikipedia language editions must cover it worldwide (a measure of notability).
+  // regionLinks = the much lower bar used inside REGION (Michigan), so local history is kept too.
   const CATEGORIES = [
-    { key: 'people', name: 'Famous people born', minLinks: 35, kind: 'people',
+    { key: 'people', name: 'Famous people born', minLinks: 35, regionLinks: 2, kind: 'people',
       slices: [[-3000, 1499], [1500, 1699], [1700, 1799], [1800, 1849], [1850, 1879], [1880, 1909], [1910, 1939], [1940, 1969], [1970, 2026]] },
-    { key: 'odd', name: 'Odd stories', minLinks: 1, kind: 'event',
+    { key: 'odd', name: 'Odd stories', minLinks: 1, regionLinks: 0, kind: 'event',
       roots: ['Q132821','Q3030513','Q318296','Q53706','Q598041','Q40728071','Q190084','Q44342','Q189349',
               'Q191503','Q507850','Q56458151','Q511866','Q1756454','Q12890393','Q2401485','Q273182','Q2999003','Q132241'] },
-    { key: 'war', name: 'Wars & battles', minLinks: 2, kind: 'event',
+    { key: 'war', name: 'Wars & battles', minLinks: 2, regionLinks: 0, kind: 'event',
       roots: ['Q178561','Q188055','Q645883','Q3199915','Q124734','Q45382','Q177716','Q486775','Q10855380'] },
-    { key: 'disaster', name: 'Disasters', minLinks: 2, kind: 'event',
+    { key: 'disaster', name: 'Disasters', minLinks: 2, regionLinks: 0, kind: 'event',
       roots: ['Q3839081','Q8065','Q171558','Q168983','Q179057','Q44512','Q168247'] },
-    { key: 'politics', name: 'Politics & society', minLinks: 2, kind: 'event',
+    { key: 'politics', name: 'Politics & society', minLinks: 2, regionLinks: 0, kind: 'event',
       roots: ['Q131569','Q273120','Q124757','Q10931','Q2223653','Q3882219','Q49776','Q172754'] },
-    { key: 'building', name: 'Buildings & landmarks', minLinks: 9, kind: 'building' },
-    { key: 'place', name: 'Towns & cities founded', minLinks: 12, kind: 'place' }
+    { key: 'building', name: 'Buildings & landmarks', minLinks: 9, regionLinks: 0, kind: 'building' },
+    { key: 'place', name: 'Towns & cities founded', minLinks: 12, regionLinks: 0, kind: 'place' },
+    { key: 'michigan', name: 'Michigan local history', regionOnly: true, regionLinks: 0, kind: 'any' }
   ];
+
+  // The region that gets the deep treatment: anything Wikidata places in Michigan (P131).
+  const REGION = {
+    name: 'Michigan', qid: 'Q1166',
+    box: { s: 41.69, n: 45.85, w: -86.85, e: -82.1 }
+  };
+  function regionFilter(mode, v) {
+    if (mode === 'state') return `${v} wdt:P131* wd:${REGION.qid} .`;
+    const b = REGION.box;
+    return `BIND(geof:latitude(?coord) AS ?la) BIND(geof:longitude(?coord) AS ?lo)
+  FILTER(?la > ${b.s} && ?la < ${b.n} && ?lo > ${b.w} && ?lo < ${b.e})`;
+  }
 
   const LABELS = `
   ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
@@ -37,14 +52,23 @@ PREFIX schema: <http://schema.org/>
   OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }`;
   const SELECT = `SELECT ?item (SAMPLE(?label) AS ?l) (SAMPLE(?coord) AS ?c) (MIN(?date) AS ?d) (SAMPLE(?sl) AS ?s) (SAMPLE(?tl) AS ?t) (SAMPLE(?article) AS ?a) WHERE {`;
 
-  function queryFor(cat, slice) {
+  // opts: { slice: [fromYear, toYear], region: 'state' | 'box' }
+  function queryFor(cat, opts) {
+    opts = opts || {};
+    const slice = opts.slice, region = opts.region;
+    const links = region ? (cat.regionLinks || 0) : cat.minLinks;
+    // inside the region, items with no Wikipedia article at all still count
+    const sitelinks = region && links === 0
+      ? `OPTIONAL { ?item wikibase:sitelinks ?sl0 } BIND(COALESCE(?sl0, 0) AS ?sl)`
+      : `?item wikibase:sitelinks ?sl . FILTER(?sl >= ${links})`;
     if (cat.kind === 'people') {
       // People are queried without grouping: it is many times faster on QLever.
       return `${PREFIX}SELECT ?item (?label AS ?l) (?coord AS ?c) (?date AS ?d) (?sl AS ?s) (?article AS ?a) WHERE {
-  ?item wdt:P31 wd:Q5 ; wikibase:sitelinks ?sl . FILTER(?sl >= ${cat.minLinks})
+  ?item wdt:P31 wd:Q5 ; wikibase:sitelinks ?sl . FILTER(?sl >= ${links})
   ?item wdt:P569 ?date .
   ${slice ? `FILTER(YEAR(?date) >= ${slice[0]} && YEAR(?date) <= ${slice[1]})` : ''}
   ?item wdt:P19 ?place . ?place wdt:P625 ?coord .
+  ${region ? regionFilter(region, '?place') : ''}
   ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
   OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }
 }`;
@@ -53,19 +77,26 @@ PREFIX schema: <http://schema.org/>
     if (cat.kind === 'event') {
       body = `VALUES ?root { ${cat.roots.map(q => 'wd:' + q).join(' ')} }
   ?item wdt:P31 ?typeItem . ?typeItem wdt:P279* ?root .
-  ?item wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  ?item wdt:P625 ?coord .
   ?item wdt:P585|wdt:P580 ?date .`;
     } else if (cat.kind === 'building') {
       body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q811979 .
-  ?item wdt:P625 ?coord ; wikibase:sitelinks ?sl .
+  ?item wdt:P625 ?coord .
   ?item wdt:P571|wdt:P1619 ?date .`;
-    } else {
+    } else if (cat.kind === 'place') {
       body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q486972 .
-  ?item wdt:P625 ?coord ; wdt:P571 ?date ; wikibase:sitelinks ?sl .`;
+  ?item wdt:P625 ?coord ; wdt:P571 ?date .`;
+    } else {
+      // anything else with a place and a date: companies, schools, churches, teams, newspapers, events…
+      body = `?item wdt:P625 ?coord .
+  ?item wdt:P571|wdt:P585|wdt:P580|wdt:P1619 ?date .
+  OPTIONAL { ?item wdt:P31 ?typeItem }
+  MINUS { ?item wdt:P31 wd:Q5 }`;
     }
     return `${PREFIX}${SELECT}
   ${body}
-  FILTER(?sl >= ${cat.minLinks})
+  ${region ? regionFilter(region, '?item') : ''}
+  ${sitelinks}
   ${LABELS}
 } GROUP BY ?item LIMIT 200000`;
   }
@@ -86,6 +117,7 @@ PREFIX schema: <http://schema.org/>
         if (res.status === 429 || res.status >= 500) throw new Error('HTTP ' + res.status);
         if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()).slice(0, 300));
         const json = await res.json();
+        if (!json.results) throw new Error(json.exception || 'no results in answer');
         return json.results.bindings;
       } catch (err) {
         log(`  attempt ${attempt} failed: ${err.message}`);
@@ -138,15 +170,26 @@ PREFIX schema: <http://schema.org/>
       const t0 = Date.now();
       let bindings;
       try {
-        if (cat.slices) {
-          bindings = [];
-          for (const sl of cat.slices) {
-            const part = await runQuery(queryFor(cat, sl), log);
-            log(`  ${sl[0]}–${sl[1]}: ${part.length} rows`);
+        bindings = [];
+        if (!cat.regionOnly) {
+          if (cat.slices) {
+            for (const sl of cat.slices) {
+              const part = await runQuery(queryFor(cat, { slice: sl }), log);
+              log(`  ${sl[0]}–${sl[1]}: ${part.length} rows`);
+              bindings.push(...part);
+              await sleep(pauseMs);
+            }
+          } else bindings.push(...await runQuery(queryFor(cat), log));
+        }
+        // the deep regional pass (worldwide rows come first, so they win any duplicates)
+        for (const region of ['state']) { // the coordinate box is too slow on QLever; kept in regionFilter for reference
+          await sleep(pauseMs);
+          try {
+            const part = await runQuery(queryFor(cat, { region }), log);
+            log(`  ${REGION.name} (${region}): ${part.length} rows`);
             bindings.push(...part);
-            await sleep(pauseMs);
-          }
-        } else bindings = await runQuery(queryFor(cat), log);
+          } catch (err) { log(`  ${REGION.name} (${region}) failed: ${err.message}`); }
+        }
       }
       catch (err) { log(`  FAILED: ${err.message}`); counts[cat.key] = 'failed'; failed.push(cat.key); await sleep(pauseMs); continue; }
       let kept = 0;
@@ -217,7 +260,7 @@ PREFIX schema: <http://schema.org/>
     return { manifest, files, failed };
   }
 
-  const api = { CATEGORIES, queryFor, runQuery, build, bucketOf, bucketEnd };
+  const api = { CATEGORIES, REGION, queryFor, runQuery, build, bucketOf, bucketEnd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HMBuild = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

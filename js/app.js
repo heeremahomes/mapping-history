@@ -24,6 +24,7 @@ const CATS = [
   {key:'people',   name:'Famous people born'},
   {key:'building', name:'Buildings & landmarks'},
   {key:'place',    name:'Towns & cities founded'},
+  {key:'michigan', name:'Michigan local history'},
   {key:'local',    name:'Local extras (zoomed in)'}
 ];
 const showCat = Object.assign(Object.fromEntries(CATS.map(c => [c.key, true])), store('cats') || {});
