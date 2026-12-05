@@ -40,16 +40,27 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   ];
 
   // The region that gets the deep treatment: anything Wikidata places in Michigan (P131).
-  const REGION = {
-    name: 'Michigan', qid: 'Q1166',
-    box: { s: 41.69, n: 45.85, w: -86.85, e: -82.1 }
-  };
-  function regionFilter(mode, v) {
-    if (mode === 'state') return `${v} wdt:P131* wd:${REGION.qid} .`;
-    const b = REGION.box;
-    return `BIND(geof:latitude(?coord) AS ?la) BIND(geof:longitude(?coord) AS ?lo)
-  FILTER(?la > ${b.s} && ?la < ${b.n} && ?lo > ${b.w} && ?lo < ${b.e})`;
-  }
+  // Regions that get a deep pass with much lower notability bars than the worldwide one.
+  //  - Michigan: everything Wikidata places in the state.
+  //  - The rest of the world outside Europe, the US, Canada and Russia: Wikipedia's coverage leans
+  //    heavily toward Europe and North America, so those regions look empty with the worldwide bar.
+  const SPARSE_CONTINENTS = 'wd:Q15 wd:Q48 wd:Q18 wd:Q538 wd:Q49 wd:Q3960 wd:Q55643'; // Africa, Asia, S. America, Oceania, N. America, Australia
+  const REGIONS = [
+    { key: 'michigan', name: 'Michigan', links: { people: 2, default: 0 },
+      filter: v => `${v} wdt:P131* wd:Q1166 .` },
+    { key: 'world', name: 'Africa, Asia, Latin America & Oceania', links: { people: 12, building: 1, place: 1, other: 0 },
+      only: ['people', 'building', 'place', 'other'],
+      slices: [[-3000, 1799], [1800, 1899], [1900, 1929], [1930, 1959], [1960, 1989], [1990, 2026]],
+      countries: [],
+      // the country list is looked up once per build (joining on continents inside each query is too slow)
+      prepare: async (run) => {
+        const rows = await run(`${PREFIX}SELECT DISTINCT ?cty WHERE { ?cty wdt:P31 wd:Q6256 . VALUES ?cont { ${SPARSE_CONTINENTS} } ?cty wdt:P30 ?cont . FILTER(?cty NOT IN (wd:Q30, wd:Q16, wd:Q159)) }`);
+        return rows.map(b => 'wd:' + b.cty.value.split('/').pop());
+      },
+      filter(v) { return `VALUES ?cty { ${this.countries.join(' ')} } ${v} wdt:P17 ?cty .`; } }
+  ];
+  const REGION = REGIONS[0]; // kept for older callers
+  function regionFilter(region, v) { return region.filter(v); }
 
   const LABELS = `
   ?item rdfs:label ?label . FILTER(LANG(?label) = "en")
@@ -57,11 +68,11 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }`;
   const SELECT = `SELECT ?item (SAMPLE(?label) AS ?l) (SAMPLE(?coord) AS ?c) (MIN(?date) AS ?d) (SAMPLE(?sl) AS ?s) (SAMPLE(?tl) AS ?t) (SAMPLE(?article) AS ?a) WHERE {`;
 
-  // opts: { slice: [fromYear, toYear], region: 'state' | 'box' }
+  // opts: { slice: [fromYear, toYear], region: one of REGIONS }
   function queryFor(cat, opts) {
     opts = opts || {};
     const slice = opts.slice, region = opts.region;
-    const links = region ? (cat.regionLinks || 0) : (cat.deepLinks ?? cat.minLinks);
+    const links = region ? (region.links[cat.key] ?? region.links.default ?? 0) : (cat.deepLinks ?? cat.minLinks);
     // inside the region, items with no Wikipedia article at all still count
     const sitelinks = links === 0
       ? `OPTIONAL { ?item wikibase:sitelinks ?sl0 } BIND(COALESCE(?sl0, 0) AS ?sl)`
@@ -78,20 +89,24 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   OPTIONAL { ?article schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }
 }`;
     }
-    if (cat.kind === 'other' || cat.kind === 'any') {
+    if (cat.kind === 'other' || cat.kind === 'any' || (region && (cat.kind === 'building' || cat.kind === 'place'))) {
       // Catch-all kinds are asked without grouping (much lighter on QLever); duplicates are dropped later.
       const sl = links === 0
         ? `OPTIONAL { ?item wikibase:sitelinks ?s0 } BIND(COALESCE(?s0, 0) AS ?s)`
         : `?item wikibase:sitelinks ?s . FILTER(?s >= ${links})`;
-      const dates = cat.kind === 'other' ? 'wdt:P585' : 'wdt:P571|wdt:P585|wdt:P580|wdt:P1619';
+      const dates = cat.kind === 'other' ? 'wdt:P585' : cat.kind === 'building' ? 'wdt:P571|wdt:P1619' : cat.kind === 'place' ? 'wdt:P571' : 'wdt:P571|wdt:P585|wdt:P580|wdt:P1619';
+      const cls = cat.kind === 'building' ? '?item wdt:P31 ?ty . ?ty wdt:P279* wd:Q811979 .'
+        : cat.kind === 'place' ? '?item wdt:P31 ?ty . ?ty wdt:P279* wd:Q486972 .'
+        : 'OPTIONAL { ?item wdt:P31 ?ty }';
       return `${PREFIX}SELECT ?item ?l ?c ?d ?s ?t ?a WHERE {
   ${region ? regionFilter(region, '?item') : ''}
   ${sl}
   ?item ${dates} ?d ; wdt:P625 ?c .
   ${slice ? `FILTER(YEAR(?d) >= ${slice[0]} && YEAR(?d) <= ${slice[1]})` : ''}
+  ${cls}
   ?item rdfs:label ?l . FILTER(LANG(?l) = "en")
-  FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }
-  OPTIONAL { ?item wdt:P31 ?ty . ?ty rdfs:label ?t . FILTER(LANG(?t) = "en") }
+  ${cat.kind === 'other' || cat.kind === 'any' ? 'FILTER NOT EXISTS { ?item wdt:P31 wd:Q5 }' : ''}
+  OPTIONAL { ?ty rdfs:label ?t . FILTER(LANG(?t) = "en") }
   OPTIONAL { ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> . }
 }`;
     }
@@ -196,6 +211,11 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
     const counts = {};
     const failed = [];
     const pauseMs = typeof process !== 'undefined' && process.env && process.env.CI ? 30000 : 8000;
+    for (const region of REGIONS) if (region.prepare) {
+      try { region.countries = await region.prepare(q => runQuery(q, log)); log(`${region.name}: ${region.countries.length} countries`); }
+      catch (err) { log(`${region.name}: could not list countries (${err.message}); skipping this region`); region.skip = true; }
+      await sleep(pauseMs);
+    }
     for (let ci = 0; ci < CATEGORIES.length; ci++) {
       const cat = CATEGORIES[ci];
       if (cat.kind === 'derived') continue;
@@ -216,15 +236,20 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
           } else bindings.push(...await runQuery(queryFor(cat), log));
         }
         // the deep regional pass (worldwide rows come first, so they win any duplicates)
-        for (const region of ['state']) { // the coordinate box is too slow on QLever; kept in regionFilter for reference
-          for (const sl of (cat.regionSlices || [null])) {
+        for (const region of REGIONS) {
+          if (region.skip) continue;
+          if (cat.regionOnly && cat.key !== region.key) continue;
+          if (region.only && !region.only.includes(cat.key)) continue;
+          const slices = cat.regionSlices || (region.slices && cat.kind !== 'people' ? region.slices : null) || (region.slices && cat.slices) || [null];
+          for (const sl of slices) {
             await sleep(pauseMs);
+            const what = `${region.name}${sl ? ' ' + sl.join('–') : ''}`;
             try {
               const part = await runQuery(queryFor(cat, { region, slice: sl }), log);
-              log(`  ${REGION.name} (${region}${sl ? ' ' + sl.join('–') : ''}): ${part.length} rows`);
+              log(`  ${what}: ${part.length} rows`);
               bindings.push(...part);
             } catch (err) {
-              log(`  ${REGION.name} (${region}${sl ? ' ' + sl.join('–') : ''}) failed: ${err.message}; keeping earlier data for this category`);
+              log(`  ${what} failed: ${err.message}; keeping earlier data for this category`);
               if (!failed.includes(cat.key)) failed.push(cat.key);
             }
           }
@@ -314,7 +339,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
     return { manifest, files, failed };
   }
 
-  const api = { CATEGORIES, REGION, classify, queryFor, runQuery, build, bucketOf, bucketEnd };
+  const api = { CATEGORIES, REGION, REGIONS, classify, queryFor, runQuery, build, bucketOf, bucketEnd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HMBuild = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
