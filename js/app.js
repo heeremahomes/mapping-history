@@ -25,6 +25,7 @@ const TYPE_TO_CAT = {
   'Politics':'politics','Treaty':'politics','Law':'politics','Labor':'politics','Civic':'politics','Preservation':'politics',
   'Odd story':'odd',
   'Building':'building','Fort':'building','Engineering':'building','Park':'building','Art':'building',
+  'Sports':'culture','Culture':'culture','Food':'building','Media':'building','Business':'building','Education':'building',
   'Founding':'place','Settlement':'place',
   'Other':'other',
   'Memory':'memory'
@@ -255,7 +256,7 @@ const catBadge = e => { const c = CATS.find(x => x.key === (e.cat || 'milestone'
 function buildFilters(){
   $('filters').innerHTML = `<details class="filters" open>
     <summary><span>Show</span><span class="fbtns"><button type="button" id="fAll">All</button><button type="button" id="fNone">None</button></span></summary>
-    <div class="catlist">${CATS.map(c => `<label class="cb"><input type="checkbox" data-c="${c.key}" checked>
+    <div class="catlist">${CATS.filter(c => !c.hidden).map(c => `<label class="cb"><input type="checkbox" data-c="${c.key}" checked>
       <img class="ico" src="${HMIcons.url(c.key, 'wiki')}" alt=""><span class="cn">${esc(c.name)}</span><span class="n" id="n-${c.key}"></span></label>`).join('')}</div>
   </details>`;
   $('filters').addEventListener('change', ev => {

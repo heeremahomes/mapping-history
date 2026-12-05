@@ -32,9 +32,10 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
       roots: ['Q131569','Q273120','Q124757','Q10931','Q2223653','Q3882219','Q49776','Q172754'] },
     { key: 'other', name: 'Other events', minLinks: 8, deepLinks: 2, regionLinks: 0, kind: 'other',
       slices: [[-3000, 1799], [1800, 1899], [1900, 1929], [1930, 1949], [1950, 1969], [1970, 1989], [1990, 2005], [2006, 2026]] },
-    { key: 'building', name: 'Buildings & landmarks', minLinks: 12, deepLinks: 4, regionLinks: 0, kind: 'building', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
+    { key: 'culture', name: 'Culture & sports', kind: 'derived' },
+    { key: 'building', name: 'Buildings & institutions', minLinks: 12, deepLinks: 4, regionLinks: 0, kind: 'building', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
     { key: 'place', name: 'Towns & cities founded', minLinks: 15, deepLinks: 5, regionLinks: 0, kind: 'place', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
-    { key: 'michigan', name: 'Michigan local history', regionOnly: true, regionLinks: 0, kind: 'any',
+    { key: 'michigan', name: 'Michigan (sorted into the kinds above)', regionOnly: true, regionLinks: 0, kind: 'any',
       regionSlices: [[-3000, 1899], [1900, 1979], [1980, 2026]] }
   ];
 
@@ -117,6 +118,22 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
 } GROUP BY ?item LIMIT 200000`;
   }
 
+  // Catch-all rows (Other events, Michigan) are sorted into the regular kinds by what Wikidata says they are.
+  const RULES = [
+    ['war',      /\b(battle|siege|massacre|invasion|bombing|skirmish|military operation|military campaign|war)\b/],
+    ['disaster', /(flood|storm|surge|hurricane|tornado|cyclone|typhoon|earthquake|eruption|explosion|accident|crash|disaster|wreck|collapse|derailment|epidemic|pandemic|outbreak|famine|conflagration|blizzard|avalanche|landslide|oil spill|heat wave)/],
+    ['politics', /(election|referendum|protest|demonstration|\bstrike\b|riot|treaty|summit|assassination|coup|revolution|uprising|rally|\btrial\b|legislative|parliament|inauguration|state visit)/],
+    ['place',    /(\bcity\b|\btown\b|village|township|municipality|county|settlement|neighbo|borough|hamlet|unincorporated|census-designated|suburb|ghost town)/],
+    ['culture',  /(festival|award|ceremony|contest|competition|championship|olympic|\bgames\b|tournament|grand prix|\brace\b|\bmatch\b|sport|season|\bcup\b|concert|music|film|exhibition|expo|world's fair|\bfair\b|\bshow\b|parade|marathon|edition|\bleague\b|\bfinal\b|playoff|bowl game|tour\b)/],
+    ['building', /(building|church|cathedral|chapel|parish|school|college|university|academy|seminary|hospital|museum|library|bridge|station|stadium|arena|tower|house|\bhall\b|theat|cinema|hotel|lighthouse|factory|\bmill\b|\bmine\b|structure|venue|\bpark\b|cemetery|monument|memorial|\bdam\b|airport|courthouse|prison|\bfort\b|castle|temple|mosque|synagogue|store|\bmall\b|office|skyscraper|\bplant\b|radio|television|\btv\b|newspaper|magazine|company|business|brewery|winery|distillery|bank|restaurant|organization|organisation|institution|\bclub\b|\bteam\b|society|association|corporation|enterprise|nonprofit|charity|foundation|congregation|diocese|camp|zoo|garden|golf|historic district|historic site|farm|ranch|marina|harbor|port\b|canal|railway|railroad|highway|road|trail)/]
+  ];
+  function classify(typeLabel) {
+    const t = (typeLabel || '').toLowerCase();
+    if (!t) return 'other';
+    for (const [key, re] of RULES) if (re.test(t)) return key;
+    return 'other';
+  }
+
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   async function runQuery(query, log) {
@@ -181,6 +198,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
     const pauseMs = typeof process !== 'undefined' && process.env && process.env.CI ? 30000 : 8000;
     for (let ci = 0; ci < CATEGORIES.length; ci++) {
       const cat = CATEGORIES[ci];
+      if (cat.kind === 'derived') continue;
       if (only && !only.includes(cat.key)) continue;
       log(`Querying ${cat.name}…`);
       const t0 = Date.now();
@@ -231,7 +249,14 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
           art = title === label ? 1 : title;
         }
         const sl = +(b.s ? b.s.value : 0);
-        rows.push([+qid.slice(1), label, y, round(p.lat, 4), round(p.lon, 4), ci, typeIdx.get(tname), sl, art, sl >= (cat.minLinks ?? 0) ? 0 : 1]);
+        let rci = ci, tier = sl >= (cat.minLinks ?? 0) ? 0 : 1;
+        if (cat.kind === 'other' || cat.kind === 'any') {
+          const target = CATEGORIES.find(c => c.key === classify(tname));
+          rci = CATEGORIES.indexOf(target);
+          // obscure local entries only show when zoomed in, like other deep pins
+          if (cat.kind === 'any' && sl < (target.minLinks ?? 8)) tier = 1;
+        }
+        rows.push([+qid.slice(1), label, y, round(p.lat, 4), round(p.lon, 4), rci, typeIdx.get(tname), sl, art, tier]);
         kept++;
       }
       counts[cat.key] = kept;
@@ -247,16 +272,21 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
         let n = 0;
         for (const r of previous.rows) {
           if (r[5] !== oldCi || seen.has('Q' + r[0])) continue;
+          const tgt = key === 'michigan' || key === 'other' ? CATEGORIES.indexOf(CATEGORIES.find(c => c.key === classify(previous.manifest.types[r[6]]))) : ci;
           const tname = previous.manifest.types[r[6]] || '';
           if (!typeIdx.has(tname)) { typeIdx.set(tname, types.length); types.push(tname); }
           seen.add('Q' + r[0]);
-          rows.push([r[0], r[1], r[2], r[3], r[4], ci, typeIdx.get(tname), r[7], r[8], r[9] || 0]);
+          rows.push([r[0], r[1], r[2], r[3], r[4], tgt, typeIdx.get(tname), r[7], r[8], r[9] || 0]);
           n++;
         }
         counts[key] = (typeof counts[key] === 'number' ? counts[key] + ' + ' : '') + `${n} kept from previous build`;
         log(`  ${CATEGORIES[ci].name}: kept ${n} rows from the previous build`);
       }
     }
+    // final counts by kind (catch-all rows were sorted into other kinds)
+    const finalCounts = {};
+    for (const r of rows) { const k = CATEGORIES[r[5]].key; finalCounts[k] = (finalCounts[k] || 0) + 1; }
+    for (const k of Object.keys(counts)) if (typeof counts[k] !== 'number') finalCounts[k + ' (query)'] = counts[k];
     // group into buckets (core and deep separately), most notable first within each bucket
     const buckets = new Map();
     for (const r of rows) {
@@ -275,7 +305,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
       source: 'Wikidata via QLever',
       total: rows.length,
       deepTotal: rows.filter(r => r[9]).length,
-      counts,
+      counts: finalCounts,
       categories: CATEGORIES.map(c => ({ key: c.key, name: c.name })),
       types,
       columns: ['qid', 'label', 'year', 'lat', 'lon', 'category', 'type', 'sitelinks', 'article (1 = same as label)'],
@@ -284,7 +314,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
     return { manifest, files, failed };
   }
 
-  const api = { CATEGORIES, REGION, queryFor, runQuery, build, bucketOf, bucketEnd };
+  const api = { CATEGORIES, REGION, classify, queryFor, runQuery, build, bucketOf, bucketEnd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HMBuild = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

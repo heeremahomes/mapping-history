@@ -8,13 +8,15 @@
     {key:'politics',  name:'Politics & society',      color:'#1565c0'},
     {key:'odd',       name:'Odd stories',             color:'#7b1fa2'},
     {key:'people',    name:'Famous people born',      color:'#00897b'},
-    {key:'other',     name:'Other events',            color:'#5c6bc0'},
-    {key:'building',  name:'Buildings & landmarks',   color:'#6d4c41'},
+    {key:'culture',   name:'Culture & sports',        color:'#8a8a12'},
+    {key:'building',  name:'Buildings & institutions', color:'#6d4c41'},
     {key:'place',     name:'Towns & cities founded',  color:'#2e7d32'},
     {key:'milestone', name:'Milestones & firsts',     color:'#b28704'},
-    {key:'michigan',  name:'Michigan local history',  color:'#455a64'},
     {key:'memory',    name:'Memories & stories',      color:'#d81b60'},
-    {key:'local',     name:'Live local extras',       color:'#78909c'}
+    {key:'other',     name:'Other events',            color:'#5c6bc0'},
+    {key:'local',     name:'Live local extras',       color:'#78909c'},
+    // retired: older data builds used a separate Michigan layer; still drawn, not listed
+    {key:'michigan',  name:'Michigan local history',  color:'#455a64', hidden: true}
   ];
   const TRUST = {
     wiki: {name:'Wikipedia'},
@@ -59,6 +61,13 @@
         ctx.fillStyle = '#5c6bc0'; ctx.fillRect(-8, -2, 16, 11); ctx.fillStyle = '#fff';
         for (const x of [-5, 1]) for (const y of [0, 5]) ctx.fillRect(x, y, 4, 3);
         line(-6, -13, -6, -7, 3); line(6, -13, 6, -7, 3);
+        break;
+      case 'culture': // trophy
+        ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(10, -12); ctx.lineTo(8, -2);
+        ctx.quadraticCurveTo(0, 6, -8, -2); ctx.closePath(); ctx.fill();
+        ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-11, -7, 4, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(11, -7, 4, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        ctx.fillRect(-2, 2, 4, 7); ctx.fillRect(-8, 9, 16, 4);
         break;
       case 'place': // house
         poly([[-13, -1], [0, -13], [13, -1]]);
