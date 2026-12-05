@@ -16,21 +16,23 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
 
   // Categories, in priority order: an item that fits two categories goes in the first.
   // minLinks = how many Wikipedia language editions must cover it worldwide (a measure of notability).
-  // regionLinks = the much lower bar used inside REGION (Michigan), so local history is kept too.
+  // Pins at or above minLinks are 'core' and show at any zoom; pins down to deepLinks are 'deep'
+  // and load only when zoomed in. regionLinks = the much lower bar used inside REGION (Michigan).
   const CATEGORIES = [
-    { key: 'people', name: 'Famous people born', minLinks: 35, regionLinks: 2, kind: 'people',
-      slices: [[-3000, 1499], [1500, 1699], [1700, 1799], [1800, 1849], [1850, 1879], [1880, 1909], [1910, 1939], [1940, 1969], [1970, 2026]] },
-    { key: 'odd', name: 'Odd stories', minLinks: 1, regionLinks: 0, kind: 'event',
+    { key: 'people', name: 'Famous people born', minLinks: 35, deepLinks: 22, regionLinks: 2, kind: 'people',
+      slices: [[-3000, 1499], [1500, 1699], [1700, 1799], [1800, 1839], [1840, 1869], [1870, 1894], [1895, 1914], [1915, 1934], [1935, 1949], [1950, 1964], [1965, 1979], [1980, 2026]] },
+    { key: 'odd', name: 'Odd stories', minLinks: 2, deepLinks: 0, regionLinks: 0, kind: 'event',
       roots: ['Q132821','Q3030513','Q318296','Q53706','Q598041','Q40728071','Q190084','Q44342','Q189349',
               'Q191503','Q507850','Q56458151','Q511866','Q1756454','Q12890393','Q2401485','Q273182','Q2999003','Q132241'] },
-    { key: 'war', name: 'Wars & battles', minLinks: 2, regionLinks: 0, kind: 'event',
+    { key: 'war', name: 'Wars & battles', minLinks: 4, deepLinks: 0, regionLinks: 0, kind: 'event',
       roots: ['Q178561','Q188055','Q645883','Q3199915','Q124734','Q45382','Q177716','Q486775','Q10855380'] },
-    { key: 'disaster', name: 'Disasters', minLinks: 2, regionLinks: 0, kind: 'event',
+    { key: 'disaster', name: 'Disasters', minLinks: 4, deepLinks: 0, regionLinks: 0, kind: 'event',
       roots: ['Q3839081','Q8065','Q171558','Q168983','Q179057','Q44512','Q168247'] },
-    { key: 'politics', name: 'Politics & society', minLinks: 2, regionLinks: 0, kind: 'event',
+    { key: 'politics', name: 'Politics & society', minLinks: 3, deepLinks: 0, regionLinks: 0, kind: 'event',
       roots: ['Q131569','Q273120','Q124757','Q10931','Q2223653','Q3882219','Q49776','Q172754'] },
-    { key: 'building', name: 'Buildings & landmarks', minLinks: 9, regionLinks: 0, kind: 'building' },
-    { key: 'place', name: 'Towns & cities founded', minLinks: 12, regionLinks: 0, kind: 'place' },
+    { key: 'other', name: 'Other events', minLinks: 8, deepLinks: 2, regionLinks: 0, kind: 'other', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
+    { key: 'building', name: 'Buildings & landmarks', minLinks: 12, deepLinks: 4, regionLinks: 0, kind: 'building', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
+    { key: 'place', name: 'Towns & cities founded', minLinks: 15, deepLinks: 5, regionLinks: 0, kind: 'place', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
     { key: 'michigan', name: 'Michigan local history', regionOnly: true, regionLinks: 0, kind: 'any' }
   ];
 
@@ -56,9 +58,9 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   function queryFor(cat, opts) {
     opts = opts || {};
     const slice = opts.slice, region = opts.region;
-    const links = region ? (cat.regionLinks || 0) : cat.minLinks;
+    const links = region ? (cat.regionLinks || 0) : (cat.deepLinks ?? cat.minLinks);
     // inside the region, items with no Wikipedia article at all still count
-    const sitelinks = region && links === 0
+    const sitelinks = links === 0
       ? `OPTIONAL { ?item wikibase:sitelinks ?sl0 } BIND(COALESCE(?sl0, 0) AS ?sl)`
       : `?item wikibase:sitelinks ?sl . FILTER(?sl >= ${links})`;
     if (cat.kind === 'people') {
@@ -83,6 +85,10 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
       body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q811979 .
   ?item wdt:P625 ?coord .
   ?item wdt:P571|wdt:P1619 ?date .`;
+    } else if (cat.kind === 'other') {
+      body = `?item wdt:P625 ?coord ; wdt:P585 ?date .
+  OPTIONAL { ?item wdt:P31 ?typeItem }
+  MINUS { ?item wdt:P31 wd:Q5 }`;
     } else if (cat.kind === 'place') {
       body = `?item wdt:P31 ?typeItem . ?typeItem wdt:P279* wd:Q486972 .
   ?item wdt:P625 ?coord ; wdt:P571 ?date .`;
@@ -95,6 +101,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
     }
     return `${PREFIX}${SELECT}
   ${body}
+  ${slice ? `FILTER(YEAR(?date) >= ${slice[0]} && YEAR(?date) <= ${slice[1]})` : ''}
   ${region ? regionFilter(region, '?item') : ''}
   ${sitelinks}
   ${LABELS}
@@ -209,7 +216,8 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
           const title = decodeURIComponent(b.a.value.split('/wiki/')[1] || '').replace(/_/g, ' ');
           art = title === label ? 1 : title;
         }
-        rows.push([+qid.slice(1), label, y, round(p.lat, 4), round(p.lon, 4), ci, typeIdx.get(tname), +(b.s ? b.s.value : 0), art]);
+        const sl = +(b.s ? b.s.value : 0);
+        rows.push([+qid.slice(1), label, y, round(p.lat, 4), round(p.lon, 4), ci, typeIdx.get(tname), sl, art, sl >= (cat.minLinks ?? 0) ? 0 : 1]);
         kept++;
       }
       counts[cat.key] = kept;
@@ -228,34 +236,36 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
           const tname = previous.manifest.types[r[6]] || '';
           if (!typeIdx.has(tname)) { typeIdx.set(tname, types.length); types.push(tname); }
           seen.add('Q' + r[0]);
-          rows.push([r[0], r[1], r[2], r[3], r[4], ci, typeIdx.get(tname), r[7], r[8]]);
+          rows.push([r[0], r[1], r[2], r[3], r[4], ci, typeIdx.get(tname), r[7], r[8], r[9] || 0]);
           n++;
         }
         counts[key] = `${n} (kept from previous build)`;
         log(`  ${CATEGORIES[ci].name}: kept ${n} rows from the previous build`);
       }
     }
-    // group into buckets, most notable first within each bucket
+    // group into buckets (core and deep separately), most notable first within each bucket
     const buckets = new Map();
     for (const r of rows) {
       const k = bucketOf(r[2]);
-      if (!buckets.has(k)) buckets.set(k, []);
-      buckets.get(k).push(r);
+      if (!buckets.has(k)) buckets.set(k, [[], []]);
+      buckets.get(k)[r[9] ? 1 : 0].push(r.slice(0, 9));
     }
     const files = [];
-    for (const [start, list] of [...buckets.entries()].sort((a, b) => a[0] - b[0])) {
-      list.sort((a, b) => b[7] - a[7]);
-      files.push({ from: start, to: bucketEnd(start), file: `e/${start}.json`, count: list.length, rows: list });
+    for (const [start, [core, deep]] of [...buckets.entries()].sort((a, b) => a[0] - b[0])) {
+      core.sort((a, b) => b[7] - a[7]); deep.sort((a, b) => b[7] - a[7]);
+      files.push({ from: start, to: bucketEnd(start), file: `e/${start}.json`, count: core.length, rows: core,
+                   deepFile: `x/${start}.json`, deepCount: deep.length, deepRows: deep });
     }
     const manifest = {
       built: new Date().toISOString(),
       source: 'Wikidata via QLever',
       total: rows.length,
+      deepTotal: rows.filter(r => r[9]).length,
       counts,
       categories: CATEGORIES.map(c => ({ key: c.key, name: c.name })),
       types,
       columns: ['qid', 'label', 'year', 'lat', 'lon', 'category', 'type', 'sitelinks', 'article (1 = same as label)'],
-      buckets: files.map(f => ({ from: f.from, to: f.to, file: f.file, count: f.count }))
+      buckets: files.map(f => ({ from: f.from, to: f.to, file: f.file, count: f.count, deepFile: f.deepFile, deepCount: f.deepCount }))
     };
     return { manifest, files, failed };
   }

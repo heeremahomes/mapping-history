@@ -26,6 +26,7 @@ const TYPE_TO_CAT = {
   'Odd story':'odd',
   'Building':'building','Fort':'building','Engineering':'building','Park':'building','Art':'building',
   'Founding':'place','Settlement':'place',
+  'Other':'other',
   'Memory':'memory'
 };
 const catOfOurs = e => e.cat || TYPE_TO_CAT[e.type] || (e.mine ? 'memory' : 'milestone');
@@ -124,7 +125,11 @@ map.on('load', () => {
     if (hit.length && !adding){ select(hit[0].properties.id); return; }
     if (adding) openAdd(e.lngLat.lat, e.lngLat.lng);
   });
-  map.on('moveend', () => { refresh(); loadLocal(); writeHash(); });
+  map.on('moveend', () => {
+    const deep = map.getZoom() >= DEEP_ZOOM;
+    if (deep !== lastDeep){ lastDeep = deep; loadData(); }
+    refresh(); loadLocal(); writeHash();
+  });
   trace('labels layer + handlers added');
   status('Map ready');
   refresh(); loadData(); loadLocal();
@@ -173,16 +178,19 @@ function refresh(){
 
 // ---- prebuilt dataset for the years in view ----------------------------------
 let dataReq = 0, dataTimer = null, dataWarned = false;
+const DEEP_ZOOM = 4;   // closer than this, the obscure 'deep' pins load too
+let lastDeep = null;
 function loadData(){
   clearTimeout(dataTimer);
   dataTimer = setTimeout(async () => {
     const my = ++dataReq;
     const y0 = year - win(), y1 = year + win();
-    const quick = Dataset.rangeLoaded(y0, y1);     // show what we already have right away
+    const deep = map.getZoom() >= DEEP_ZOOM;
+    const quick = Dataset.rangeLoaded(y0, y1, deep);     // show what we already have right away
     if (quick.length){ dataEvents = quick; dataIds = new Set(quick.map(e => e.id)); refresh(); }
     $('spinner').hidden = false;
     try {
-      const list = await Dataset.range(y0, y1);
+      const list = await Dataset.range(y0, y1, deep);
       if (my !== dataReq) return;
       dataEvents = list; dataIds = new Set(list.map(e => e.id));
       refresh(); updateStatus();

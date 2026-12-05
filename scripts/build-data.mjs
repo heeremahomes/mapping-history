@@ -22,7 +22,10 @@ let previous = null;
 try {
   const pm = JSON.parse(await readFile(path.join(out, 'manifest.json'), 'utf8'));
   const prow = [];
-  for (const b of pm.buckets) prow.push(...JSON.parse(await readFile(path.join(out, b.file), 'utf8')));
+  for (const b of pm.buckets) {
+    for (const r of JSON.parse(await readFile(path.join(out, b.file), 'utf8'))) prow.push([...r, 0]);
+    if (b.deepFile) for (const r of JSON.parse(await readFile(path.join(out, b.deepFile), 'utf8'))) prow.push([...r, 1]);
+  }
   previous = { manifest: pm, rows: prow };
   await log(`Previous build: ${prow.length} rows`);
 } catch { await log('No previous build found.'); }
@@ -37,14 +40,14 @@ if (manifest.total < 1000 && !only) {
   process.exit(0);
 }
 
-await rm(path.join(out, 'e'), { recursive: true, force: true });
-await mkdir(path.join(out, 'e'), { recursive: true });
+for (const d of ['e', 'x']) { await rm(path.join(out, d), { recursive: true, force: true }); await mkdir(path.join(out, d), { recursive: true }); }
 let bytes = 0;
 for (const f of files) {
-  const text = JSON.stringify(f.rows);
-  bytes += text.length;
+  const text = JSON.stringify(f.rows), deep = JSON.stringify(f.deepRows);
+  bytes += text.length + deep.length;
   await writeFile(path.join(out, f.file), text);
+  await writeFile(path.join(out, f.deepFile), deep);
 }
 await writeFile(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 1));
-await log(`Wrote ${manifest.total} events in ${files.length} files (${(bytes / 1e6).toFixed(1)} MB).`);
+await log(`Wrote ${manifest.total} events (${manifest.deepTotal} deep) in ${files.length * 2} files (${(bytes / 1e6).toFixed(1)} MB).`);
 await log('By category: ' + JSON.stringify(manifest.counts));

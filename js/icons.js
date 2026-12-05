@@ -8,6 +8,7 @@
     {key:'politics',  name:'Politics & society',      color:'#1565c0'},
     {key:'odd',       name:'Odd stories',             color:'#7b1fa2'},
     {key:'people',    name:'Famous people born',      color:'#00897b'},
+    {key:'other',     name:'Other events',            color:'#5c6bc0'},
     {key:'building',  name:'Buildings & landmarks',   color:'#6d4c41'},
     {key:'place',     name:'Towns & cities founded',  color:'#2e7d32'},
     {key:'milestone', name:'Milestones & firsts',     color:'#b28704'},
@@ -52,6 +53,12 @@
         poly([[-14, -5], [0, -14], [14, -5]]);
         for (const x of [-10, -3, 4]) ctx.fillRect(x, -3, 5, 12);
         ctx.fillRect(-14, 10, 28, 4);
+        break;
+      case 'other': // calendar
+        ctx.fillRect(-11, -9, 22, 21);
+        ctx.fillStyle = '#5c6bc0'; ctx.fillRect(-8, -2, 16, 11); ctx.fillStyle = '#fff';
+        for (const x of [-5, 1]) for (const y of [0, 5]) ctx.fillRect(x, y, 4, 3);
+        line(-6, -13, -6, -7, 3); line(6, -13, 6, -7, 3);
         break;
       case 'place': // house
         poly([[-13, -1], [0, -13], [13, -1]]);

@@ -39,26 +39,28 @@
     return p;
   }
 
-  // All dataset events whose year falls in [y0, y1]
-  async function range(y0, y1){
+  // All dataset events whose year falls in [y0, y1]. deep = also the obscure pins (when zoomed in).
+  async function range(y0, y1, deep){
     const m = await loadManifest();
     const need = m.buckets.filter(b => b.to > y0 && b.from <= y1);
-    const lists = await Promise.all(need.map(loadBucket));
+    const jobs = need.map(b => loadBucket(b));
+    if (deep) for (const b of need) if (b.deepFile && b.deepCount) jobs.push(loadBucket({file: b.deepFile}));
+    const lists = await Promise.all(jobs);
     const out = [];
     for (const list of lists) for (const e of list) if (e.y >= y0 && e.y <= y1) out.push(e);
     return out;
   }
 
   // Quick synchronous view of whatever is already loaded (used while new buckets download)
-  function rangeLoaded(y0, y1){
+  function rangeLoaded(y0, y1, deep){
     const out = [];
-    for (const list of loaded.values()) for (const e of list) if (e.y >= y0 && e.y <= y1) out.push(e);
+    for (const [file, list] of loaded) { if (!deep && file.startsWith('x/')) continue; for (const e of list) if (e.y >= y0 && e.y <= y1) out.push(e); }
     return out;
   }
 
   window.Dataset = {
     loadManifest, range, rangeLoaded,
     categories: () => manifest ? manifest.categories : [],
-    info: () => manifest ? {built: manifest.built, total: manifest.total, counts: manifest.counts} : null
+    info: () => manifest ? {built: manifest.built, total: manifest.total, deepTotal: manifest.deepTotal || 0, counts: manifest.counts} : null
   };
 })();
