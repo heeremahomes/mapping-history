@@ -16,18 +16,20 @@ const TRUST = {
   st:   {name:'Story / memory',   color:'#b0306a'}
 };
 const show = {ok:true, wiki:true, q:true, st:true};
-const CATS = [
-  {key:'war',      name:'Wars & battles'},
-  {key:'disaster', name:'Disasters'},
-  {key:'politics', name:'Politics & society'},
-  {key:'odd',      name:'Odd stories'},
-  {key:'people',   name:'Famous people born'},
-  {key:'building', name:'Buildings & landmarks'},
-  {key:'place',    name:'Towns & cities founded'},
-  {key:'michigan', name:'Michigan local history'},
-  {key:'local',    name:'Local extras (zoomed in)'}
-];
-const showCat = Object.assign(Object.fromEntries(CATS.map(c => [c.key, true])), store('cats') || {});
+const CATS = HMIcons.CATS;
+const showCat = Object.fromEntries(CATS.map(c => [c.key, true]));   // everything on by default, every visit
+// Our own entries carry a "type"; sort them into the same kinds of history as the big dataset.
+const TYPE_TO_CAT = {
+  'Battle':'war','War':'war','Siege':'war','Conflict':'war',
+  'Disaster':'disaster','Epidemic':'disaster','Shipwreck':'disaster',
+  'Politics':'politics','Treaty':'politics','Law':'politics','Labor':'politics','Civic':'politics','Preservation':'politics',
+  'Odd story':'odd',
+  'Building':'building','Fort':'building','Engineering':'building','Park':'building','Art':'building',
+  'Founding':'place','Settlement':'place',
+  'Memory':'memory'
+};
+const catOfOurs = e => e.cat || TYPE_TO_CAT[e.type] || (e.mine ? 'memory' : 'milestone');
+for (const e of window.CURATED) e.cat = catOfOurs(e);
 
 // ---- time scale: deep time is squeezed, recent centuries get room ---------
 const ANCHORS = [[-3000,0],[0,110],[1000,220],[1500,320],[1800,520],[1900,720],[2026,1000]];
@@ -51,12 +53,12 @@ const start = readHash() || {year:1850, lat:35, lon:-40, zoom:1.8};
 
 // ---- state ----------------------------------------------------------------
 let year = Math.max(-3000, Math.min(TODAY, start.year)), sel = null, adding = false;
-let dataEvents = [], dataIds = new Set(), wikiBox = [], shownList = [], inYears = 0;
+let dataEvents = [], dataIds = new Set(), wikiBox = [], shownList = [], inYears = 0, catCounts = {};
 const win = () => +$('win').value;
-const ours = () => [...window.CURATED, ...Store.memories()];
+const ours = () => [...window.CURATED, ...Store.memories().map(m => (m.cat = m.cat || 'memory', m))];
 const allEvents = () => [...ours(), ...dataEvents, ...wikiBox.filter(e => !dataIds.has(e.id))];
 const byId = id => allEvents().find(e => e.id === id);
-const catOn = e => !e.cat || showCat[e.cat] !== false;
+const catOn = e => showCat[e.cat || 'milestone'] !== false;
 
 function vis(e){ // 0 = hidden, 1 = right on the year, fades with distance
   const a = e.y, b = e.until ?? e.y, w = win();
@@ -81,7 +83,10 @@ map.on('error', e => { // if the main map style can't load, fall back to a simpl
     styleIdx++; status('Main map unavailable, using a simpler backup map…'); map.setStyle(STYLES[styleIdx]);
   }
 });
-map.on('styleimagemissing', e => { if (!map.hasImage(e.id)) map.addImage(e.id, {width:1, height:1, data:new Uint8Array(4)}); });
+map.on('styleimagemissing', e => {
+  if (/^hm-/.test(e.id)) { HMIcons.addAll(map); return; }
+  if (!map.hasImage(e.id)) map.addImage(e.id, {width:1, height:1, data:new Uint8Array(4)});
+});
 setTimeout(() => { if (!map.loaded() && $('status').textContent === 'Loading map…'){
   status('The map is slow to load');
   window.HM_notice && HM_notice('The map is taking a long time to load. Your connection may be slow, or something (a firewall or content blocker) may be blocking tiles.openfreemap.org.');
@@ -91,18 +96,20 @@ trace('map created');
 map.on('load', () => {
   trace('map load event');
   map.addSource('ev', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
-  const color = ['match', ['get','trust'], 'ok', TRUST.ok.color, 'wiki', TRUST.wiki.color, 'q', TRUST.q.color, TRUST.st.color];
-  map.addLayer({id:'ev-dots', type:'circle', source:'ev', paint:{
-    'circle-radius': ['interpolate',['linear'],['zoom'], 1,['+',2,['*',4.5,['get','w']]], 8,['+',4,['*',6,['get','w']]], 14,['+',7,['*',6,['get','w']]]],
-    'circle-color': ['case', ['==',['get','trust'],'st'], '#ffffff', color],
-    'circle-stroke-color': ['case', ['==',['get','sel'],1], '#111111', ['==',['get','trust'],'st'], TRUST.st.color, '#ffffff'],
-    'circle-stroke-width': ['case', ['==',['get','sel'],1], 3, ['==',['get','trust'],'st'], 3, 1],
-    'circle-opacity': ['get','o'], 'circle-stroke-opacity': ['get','o']
-  }, layout:{'circle-sort-key':['get','w']}});
+  HMIcons.addAll(map);
+  map.addLayer({id:'ev-sel', type:'circle', source:'ev', filter:['==',['get','sel'],1], paint:{
+    'circle-radius': ['interpolate',['linear'],['zoom'], 1, 13, 8, 17, 14, 22],
+    'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#111111', 'circle-stroke-width': 3 }});
+  map.addLayer({id:'ev-dots', type:'symbol', source:'ev', layout:{
+    'icon-image': ['concat', 'hm-', ['get','cat'], '-', ['get','trust']],
+    'icon-size': ['interpolate',['linear'],['zoom'], 1,['+',0.34,['*',0.3,['get','w']]], 7,['+',0.5,['*',0.3,['get','w']]], 13,['+',0.72,['*',0.25,['get','w']]]],
+    'icon-allow-overlap': true, 'icon-ignore-placement': true,
+    'symbol-sort-key': ['get','w']
+  }, paint:{'icon-opacity':['get','o']}});
   trace('dots layer added');
   map.addLayer({id:'ev-labels', type:'symbol', source:'ev', minzoom: 8, layout:{
     'text-field':['get','t'], 'text-font':['Noto Sans Regular'], 'text-size':12,
-    'text-offset':[0.9,0], 'text-anchor':'left', 'text-max-width':14, 'symbol-sort-key':['-',1,['get','w']]
+    'text-offset':[1.2,0], 'text-anchor':'left', 'text-max-width':14, 'symbol-sort-key':['-',1,['get','w']]
   }, paint:{'text-color':'#1d2226','text-halo-color':'#ffffff','text-halo-width':1.6,'text-opacity':['get','o']}});
 
   const pop = new maplibregl.Popup({closeButton:false, closeOnClick:false, offset:10});
@@ -136,9 +143,14 @@ function refresh(){
   const near = e => z < 2.5 || (e.lat >= S && e.lat <= N && (W < -180 || E > 180 || (e.lon >= W && e.lon <= E)));
   const ourList = [], theirs = [];
   let count = 0;
+  const vb = map.getBounds();
+  catCounts = {};
   for (const e of allEvents()){
-    if (!show[e.trust] || !catOn(e)) continue;
+    if (!show[e.trust]) continue;
     const o = vis(e); if (!o) continue;
+    const c = e.cat || 'milestone';
+    if (vb.contains([e.lon, e.lat])) catCounts[c] = (catCounts[c] || 0) + 1;
+    if (!catOn(e)) continue;
     count++;
     if (!near(e)) continue;
     (e.trust === 'wiki' ? theirs : ourList).push([e, o]);
@@ -149,12 +161,13 @@ function refresh(){
   shownList = picked.map(p => p[0]);
   inYears = count;
   const feats = picked.map(([e, o]) => ({type:'Feature', geometry:{type:'Point', coordinates:[e.lon, e.lat]},
-    properties:{id:e.id, t:e.t, y:e.y, trust:e.trust, o:+o.toFixed(2),
+    properties:{id:e.id, t:e.t, y:e.y, trust:e.trust, cat:e.cat || 'milestone', o:+o.toFixed(2),
       w: e.trust === 'wiki' ? +Math.min(1, Math.log10((e.sl || 1) + 1) / 2.3).toFixed(3) : 0.6, sel: e.id === sel ? 1 : 0}}));
   const src = map.getSource && map.getSource('ev');
   if (src) src.setData({type:'FeatureCollection', features:feats});
   $('yearBig').textContent = fmtY(year);
   if (!sel && !adding) home();
+  updateFilterCounts();
   if (rn <= 5) trace('refresh #' + rn + ' done');
 }
 
@@ -225,29 +238,45 @@ window.addEventListener('hashchange', () => {
 });
 
 // ---- side panel ------------------------------------------------------------
-const dot = t => `<span class="dot${t==='st'?' ring':''}" style="background:${TRUST[t].color};border-color:${TRUST[t].color}"></span>`;
+const dot = t => `<img class="ico" src="${HMIcons.url('x', t, true)}" alt="">`;
+const ico = e => `<img class="ico" src="${HMIcons.url(e.cat || 'milestone', e.trust)}" alt="">`;
 const badge = t => `<span class="badge" style="background:${TRUST[t].color}">${TRUST[t].name}</span>`;
+const catBadge = e => { const c = CATS.find(x => x.key === (e.cat || 'milestone')) || {}; return `<span class="badge" style="background:${c.color || '#78909c'}">${esc(c.name || '')}</span>`; };
 
-function catChips(){
-  return `<div class="cats" id="cats" role="group" aria-label="Kinds of history">${CATS.map(c =>
-    `<button class="cat" data-c="${c.key}" aria-pressed="${showCat[c.key] !== false}">${esc(c.name)}</button>`).join('')}</div>`;
+// ---- "Show" checklist: hide or show each kind of history -------------------
+function buildFilters(){
+  $('filters').innerHTML = `<details class="filters" open>
+    <summary><span>Show</span><span class="fbtns"><button type="button" id="fAll">All</button><button type="button" id="fNone">None</button></span></summary>
+    <div class="catlist">${CATS.map(c => `<label class="cb"><input type="checkbox" data-c="${c.key}" checked>
+      <img class="ico" src="${HMIcons.url(c.key, 'wiki')}" alt=""><span class="cn">${esc(c.name)}</span><span class="n" id="n-${c.key}"></span></label>`).join('')}</div>
+  </details>`;
+  $('filters').addEventListener('change', ev => {
+    const cb = ev.target.closest('input[data-c]'); if (!cb) return;
+    showCat[cb.dataset.c] = cb.checked;
+    if (cb.dataset.c === 'local') loadLocal();
+    refresh(); updateStatus();
+  });
+  const setAll = on => { for (const c of CATS) showCat[c.key] = on;
+    $('filters').querySelectorAll('input[data-c]').forEach(cb => cb.checked = on); loadLocal(); refresh(); updateStatus(); };
+  $('fAll').onclick = ev => { ev.preventDefault(); setAll(true); };
+  $('fNone').onclick = ev => { ev.preventDefault(); setAll(false); };
 }
+function updateFilterCounts(){
+  for (const c of CATS){ const el = document.getElementById('n-' + c.key); if (el) el.textContent = catCounts[c.key] ? catCounts[c.key].toLocaleString() : ''; }
+}
+
 function home(){
   const top = inView().filter(e => e.trust !== 'wiki').concat(
     inView().filter(e => e.trust === 'wiki').sort((a, b) => (b.sl || 0) - (a.sl || 0))).slice(0, 200)
     .sort((a, b) => a.y - b.y || (b.sl || 0) - (a.sl || 0));
   const total = inView().length;
-  $('side').innerHTML = `
-    ${catChips()}
+  $('panel').innerHTML = `
     <div class="listhead"><h3>${total > top.length ? `Top ${top.length} of ${total}` : total} events in view</h3><span class="tiny">${esc(fmtY(year - win()))} to ${esc(fmtY(Math.min(TODAY, year + win())))}</span></div>
     ${top.length ? '' : '<p class="tiny">Nothing here in these years. Try a wider ± range, another year, or turn on more kinds of history above.</p>'}
-    <div class="list">${top.map(e => `<button data-id="${esc(e.id)}"><span class="y">${esc(fmtY(e.y))}</span>${dot(e.trust)}<span>${esc(e.t)}<span class="ty">${esc(e.type || '')}</span></span></button>`).join('')}</div>
-    <p class="tiny" style="margin-top:16px">Zoomed out, only the best-known events show. Zoom in to see more. Teal pins come from Wikipedia’s open database, Wikidata; blue, amber and pink are our own entries.</p>`;
-  const l = $('side').querySelector('.list');
+    <div class="list">${top.map(e => `<button data-id="${esc(e.id)}"><span class="y">${esc(fmtY(e.y))}</span>${ico(e)}<span>${esc(e.t)}<span class="ty">${esc(e.type || '')}</span></span></button>`).join('')}</div>
+    <p class="tiny" style="margin-top:16px">Zoomed out, only the best-known events show; zoom in to see more. The pin’s colour and symbol show the kind of history. Its outline shows the trust level: thin white for Wikipedia, a dark ring for hand-checked sources, dashed amber for questionable, dotted pink for stories and memories.</p>`;
+  const l = $('panel').querySelector('.list');
   if (l) l.onclick = ev => { const b = ev.target.closest('button'); if (b) select(b.dataset.id, true); };
-  $('cats').onclick = ev => { const b = ev.target.closest('.cat'); if (!b) return;
-    showCat[b.dataset.c] = !(showCat[b.dataset.c] !== false); store('cats', showCat);
-    if (b.dataset.c === 'local') loadLocal(); refresh(); updateStatus(); };
 }
 
 async function select(id, fly){
@@ -259,10 +288,9 @@ async function select(id, fly){
   const when = e.when || (fmtY(e.y) + (e.until ? ` – ${fmtY(e.until)}` : ''));
   const wd = e.qid ? `https://www.wikidata.org/wiki/${e.qid}` : null;
   const cm = Store.comments(id);
-  const catName = (CATS.find(c => c.key === e.cat) || {}).name;
-  $('side').innerHTML = `
+  $('panel').innerHTML = `
     <button class="ghost" id="back">← Events in view</button>
-    <div style="margin-top:14px">${badge(e.trust)}${catName ? ` <span class="tiny">${esc(catName)}</span>` : ''}</div>
+    <div style="margin-top:14px">${catBadge(e)} ${badge(e.trust)}</div>
     <h2>${esc(e.t)}</h2>
     <div class="when">${esc(when)}${e.type ? ' · ' + esc(e.type) : ''}${e.by ? ' · added by ' + esc(e.by) : ''}</div>
     <div id="sum">${e.d ? `<p>${esc(e.d)}</p>` : (e.article ? '<p class="tiny">Loading summary…</p>' : '<p class="tiny">No English Wikipedia article for this one yet.</p>')}</div>
@@ -292,12 +320,12 @@ async function select(id, fly){
 function setAdding(on){
   adding = on; $('addBtn').setAttribute('aria-pressed', on);
   map.getCanvas().style.cursor = on ? 'crosshair' : '';
-  if (on){ sel = null; refresh(); $('side').innerHTML = '<h2 style="font-size:24px">Add a memory</h2><p>Click the spot on the map where it happened. Zoom in first for a precise spot.</p><button class="ghost" id="cancelAdd">Cancel</button>'; $('cancelAdd').onclick = () => setAdding(false); }
+  if (on){ sel = null; refresh(); $('panel').innerHTML = '<h2 style="font-size:24px">Add a memory</h2><p>Click the spot on the map where it happened. Zoom in first for a precise spot.</p><button class="ghost" id="cancelAdd">Cancel</button>'; $('cancelAdd').onclick = () => setAdding(false); }
   else refresh();
 }
 $('addBtn').onclick = () => setAdding(!adding);
 function openAdd(lat, lon){
-  $('side').innerHTML = `<h2 style="font-size:24px">Add a memory</h2><form id="af">
+  $('panel').innerHTML = `<h2 style="font-size:24px">Add a memory</h2><form id="af">
     <label for="at">What happened</label><input id="at" type="text" required>
     <label for="ay">Year</label><input id="ay" type="number" value="${year}" required>
     <label for="ad">The story</label><textarea id="ad"></textarea>
@@ -312,7 +340,7 @@ function openAdd(lat, lon){
     let tr = $('atr').value; const s = $('as').value.trim();
     if (tr === 'ok' && !/^https?:\/\//.test(s)) tr = 'q';
     const id = 'me-' + Date.now();
-    Store.addMemory({id, t:$('at').value.trim() || 'Untitled', y:+$('ay').value || year, lat, lon, trust:tr, type:'Memory',
+    Store.addMemory({id, t:$('at').value.trim() || 'Untitled', y:+$('ay').value || year, lat, lon, trust:tr, type:'Memory', cat:'memory',
       by:'You', mine:true, d:$('ad').value.trim(), src: s ? [[s, s]] : []});
     adding = false; $('addBtn').setAttribute('aria-pressed','false'); map.getCanvas().style.cursor = '';
     select(id);
@@ -321,6 +349,7 @@ function openAdd(lat, lon){
 
 // ---- legend (trust levels) --------------------------------------------------
 trace('building legend');
+buildFilters();
 $('legend').innerHTML = Object.entries(TRUST).map(([k,v]) => `<button class="chip" data-k="${k}" aria-pressed="true">${dot(k)}${v.name}</button>`).join('');
 $('legend').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
   show[b.dataset.k] = !show[b.dataset.k]; b.setAttribute('aria-pressed', show[b.dataset.k]); refresh(); updateStatus(); };
