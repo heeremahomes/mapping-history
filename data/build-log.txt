@@ -1,28 +1,43 @@
-Build started 2026-12-04T05:11:34.215Z
-Previous build: 70371 rows
+Build started 2026-12-05T01:40:09.592Z
+Previous build: 95740 rows
 Querying Famous people born…
-  -3000–1499: 2965 rows
+  -3000–1499: 2972 rows
   1500–1699: 982 rows
   1700–1799: 1196 rows
-  1800–1849: 1300 rows
-  1850–1879: 1454 rows
-  1880–1909: 2497 rows
-  1910–1939: 3896 rows
-  1940–1969: 6126 rows
-  1970–2026: 7460 rows
-  25369 kept of 27876 rows in 297.0s
-Querying Odd stories…
-  6634 kept of 6639 rows in 5.8s
-Querying Wars & battles…
+  1800–1849: 1301 rows
   attempt 1 failed: HTTP 429
-  10712 kept of 11990 rows in 52.1s
+  1850–1879: 1454 rows
+  1880–1909: 2499 rows
+  1910–1939: 3895 rows
+  attempt 1 failed: HTTP 500
+  1940–1969: 6127 rows
+  attempt 1 failed: HTTP 500
+  1970–2026: 7461 rows
+  Michigan (state): 8043 rows
+  33064 kept of 35930 rows in 417.5s
+Querying Odd stories…
+  Michigan (state): 10 rows
+  6636 kept of 6650 rows in 36.8s
+Querying Wars & battles…
+  Michigan (state): 2 rows
+  10712 kept of 11992 rows in 40.7s
 Querying Disasters…
-  2422 kept of 7493 rows in 5.0s
+  Michigan (state): 15 rows
+  2425 kept of 7508 rows in 42.3s
 Querying Politics & society…
-  513 kept of 1753 rows in 5.6s
+  Michigan (state): 4 rows
+  513 kept of 1757 rows in 39.6s
 Querying Buildings & landmarks…
-  25505 kept of 25553 rows in 4.1s
+  Michigan (state): 1312 rows
+  26778 kept of 26868 rows in 38.0s
 Querying Towns & cities founded…
-  24585 kept of 25074 rows in 4.5s
-Wrote 95740 events in 65 files (6.4 MB).
-By category: {"people":25369,"odd":6634,"war":10712,"disaster":2422,"politics":513,"building":25505,"place":24585}
+  Michigan (state): 338 rows
+  24647 kept of 25413 rows in 37.3s
+Querying Michigan local history…
+  attempt 1 failed: HTTP 429
+  attempt 2 failed: HTTP 429
+  attempt 3 failed: HTTP 429
+  Michigan (state): 3180 rows
+  1514 kept of 3180 rows in 394.2s
+Wrote 106289 events in 65 files (7.1 MB).
+By category: {"people":33064,"odd":6636,"war":10712,"disaster":2425,"politics":513,"building":26778,"place":24647,"michigan":1514}
