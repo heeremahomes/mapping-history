@@ -9,7 +9,7 @@
   function loadManifest(){
     if (manifest) return Promise.resolve(manifest);
     if (manifestPromise) return manifestPromise;
-    manifestPromise = fetch('data/manifest.json?d=' + Math.floor(Date.now() / 600000)) // refresh every 10 min
+    manifestPromise = fetch('data/manifest.json', {cache: 'no-cache'}) // always check for a newer build (cheap: the server answers 'not modified')
       .then(r => { if (!r.ok) throw new Error('No dataset yet (' + r.status + ')'); return r.json(); })
       .then(m => { manifest = m; return m; })
       .catch(err => { manifestPromise = null; throw err; });
