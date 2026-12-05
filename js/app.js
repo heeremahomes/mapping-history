@@ -72,7 +72,7 @@ let year = Math.max(-3000, Math.min(TODAY, start.year)), sel = null, adding = fa
 let dataEvents = [], dataIds = new Set(), wikiBox = [], shownList = [], inYears = 0, catCounts = {};
 const win = () => +$('win').value;
 const ours = () => [...window.CURATED, ...Store.memories().map(m => (m.cat = m.cat || 'memory', m))];
-let extraEvents = [];   // items opened from a connection that aren't in the loaded data
+let extraEvents = [], hoverId = null;   // items opened from a connection that aren't in the loaded data
 const allEvents = () => [...ours(), ...dataEvents, ...wikiBox.filter(e => !dataIds.has(e.id)), ...extraEvents.filter(e => !dataIds.has(e.id))];
 const byId = id => allEvents().find(e => e.id === id);
 const catOn = e => showCat[e.cat || 'milestone'] !== false;
@@ -134,13 +134,27 @@ map.on('load', () => {
     map.getCanvas().style.cursor = 'pointer';
     const p = e.features[0].properties;
     pop.setLngLat(e.features[0].geometry.coordinates).setHTML(`<b>${esc(fmtY(p.y))}</b> · ${esc(p.t)}`).addTo(map);
+    hoverId = p.id;
+    const ev = byId(p.id);
+    if (ev && ev.article) setTimeout(() => {
+      if (hoverId !== p.id) return;
+      Wikidata.summary(ev.article).then(s => {
+        if (hoverId !== p.id || !s || !s.img) return;
+        pop.setHTML(`<img class="popimg" src="${esc(s.img)}" alt=""><div><b>${esc(fmtY(p.y))}</b> · ${esc(p.t)}</div>`);
+      }).catch(() => {});
+    }, 250);
   });
-  map.on('mouseleave','ev-dots', () => { map.getCanvas().style.cursor = adding ? 'crosshair' : ''; pop.remove(); });
+  map.on('mouseleave','ev-dots', () => { map.getCanvas().style.cursor = adding ? 'crosshair' : ''; pop.remove(); hoverId = null; });
   map.on('click', e => {
     if (map.queryRenderedFeatures(e.point, {layers:['conn-pts']}).length) return;
     const hit = map.queryRenderedFeatures(e.point, {layers:['ev-dots']});
     if (hit.length && !adding){ select(hit[0].properties.id); return; }
-    if (adding) openAdd(e.lngLat.lat, e.lngLat.lng);
+    if (adding){ openAdd(e.lngLat.lat, e.lngLat.lng); return; }
+    const land = Borders.at(e.point);
+    if (land){
+      const wp = land.wikipedia ? (String(land.wikipedia).startsWith('http') ? land.wikipedia : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(String(land.wikipedia).replace(/ /g, '_'))) : null;
+      new maplibregl.Popup({offset: 6}).setLngLat(e.lngLat).setHTML(`<div class="landpop"><b>${esc(land.name)}</b>${land.SUBJECTO && land.SUBJECTO !== land.name ? `<br><span>part of ${esc(land.SUBJECTO)}</span>` : ''}<br><small>on the ${esc(fmtY(year))} map${land.rough ? ' · borders approximate' : ''}</small>${wp ? `<br><a href="${esc(wp)}" target="_blank" rel="noopener">Read about it</a>` : ''}</div>`).addTo(map);
+    }
   });
   map.on('moveend', () => {
     const deep = map.getZoom() >= DEEP_ZOOM;
@@ -154,6 +168,8 @@ map.on('load', () => {
   map.on('click', 'route-lines', ev => { if (!map.queryRenderedFeatures(ev.point, {layers:['ev-dots','conn-pts']}).length) select(ev.features[0].properties.id, false); });
   map.on('mouseenter','route-lines', () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave','route-lines', () => map.getCanvas().style.cursor = '');
+  Borders.init(map, 'route-lines');
+  Borders.update(year);
   // connections: lines and labelled points for whatever is selected
   map.addSource('conn', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'conn-spoke', type:'line', source:'conn', filter:['==',['get','role'],'spoke'],
@@ -218,6 +234,7 @@ function refresh(){
   if (rsrc) rsrc.setData({type:'FeatureCollection', features: window.CURATED.filter(e => e.route && show.ok && catOn(e) && vis(e)).map(e => ({type:'Feature',
     properties:{id: e.id, color: colorOf(e.cat), o: vis(e)}, geometry:{type:'LineString', coordinates: unwrap(e.route.stops.map(s => [s.lon, s.lat]))}}))});
   $('yearBig').textContent = fmtY(year);
+  Borders.update(year);
   if (!sel && !adding) home();
   updateFilterCounts();
   if (rn <= 5) trace('refresh #' + rn + ' done');
@@ -302,10 +319,12 @@ const catBadge = e => { const c = CATS.find(x => x.key === (e.cat || 'milestone'
 function buildFilters(){
   $('filters').innerHTML = `<details class="filters" open>
     <summary><span>Show</span><span class="fbtns"><button type="button" id="fAll">All</button><button type="button" id="fNone">None</button></span></summary>
+    <label class="cb layer"><input type="checkbox" id="bordersOn" checked><span class="swatch"></span><span class="cn">Historical borders</span></label>
     <div class="catlist">${CATS.filter(c => !c.hidden).map(c => `<label class="cb"><input type="checkbox" data-c="${c.key}" checked>
       <img class="ico" src="${HMIcons.url(c.key, 'wiki')}" alt=""><span class="cn">${esc(c.name)}</span><span class="n" id="n-${c.key}"></span></label>`).join('')}</div>
   </details>`;
   $('filters').addEventListener('change', ev => {
+    if (ev.target.id === 'bordersOn'){ Borders.setVisible(ev.target.checked); if (ev.target.checked) Borders.update(year); return; }
     const cb = ev.target.closest('input[data-c]'); if (!cb) return;
     showCat[cb.dataset.c] = cb.checked;
     if (cb.dataset.c === 'local') loadLocal();
@@ -326,7 +345,8 @@ function home(){
     .sort((a, b) => a.y - b.y || (b.sl || 0) - (a.sl || 0));
   const total = inView().length;
   $('panel').innerHTML = `
-    <div class="listhead"><h3>${total > top.length ? `Top ${top.length} of ${total}` : total} events in view</h3><span class="tiny">${esc(fmtY(year - win()))} to ${esc(fmtY(Math.min(TODAY, year + win())))}</span></div>
+    <div class="listhead"><h3>${total > top.length ? `Top ${top.length} of ${total}` : total} events in view</h3><button class="ghost small" id="galleryBtn">Pictures</button></div>
+    <div class="tiny" style="margin:-2px 0 6px">${esc(fmtY(year - win()))} to ${esc(fmtY(Math.min(TODAY, year + win())))}</div>
     ${top.length ? '' : '<p class="tiny">Nothing here in these years. Try a wider ± range, another year, or turn on more kinds of history above.</p>'}
     <div class="list">${top.map(e => `<button data-id="${esc(e.id)}"><span class="y">${esc(fmtY(e.y))}</span>${ico(e)}<span>${esc(e.t)}<span class="ty">${esc(e.type || '')}</span></span></button>`).join('')}</div>
     <p class="tiny" style="margin-top:16px">Zoomed out, only the best-known events show; zoom in to see more. The pin’s colour and symbol show the kind of history. Its outline shows the trust level: thin white for Wikipedia, a dark ring for hand-checked sources, dashed amber for questionable, dotted pink for stories and memories.</p>`;
@@ -494,7 +514,7 @@ function openLink(l){
   const id = 'wd-' + l.qid;
   if (!byId(id)){
     extraEvents.push({id, qid: l.qid, t: l.t, y: l.y ?? year, lat: l.lat, lon: l.lon, trust:'wiki', sl: l.sl,
-      cat: catForLink(l), type: l.human ? 'Born (shown at birthplace)' : l.rel, article: l.article});
+      cat: l.cat || catForLink(l), type: l.human ? 'Born (shown at birthplace)' : l.rel, article: l.article});
     if (extraEvents.length > 200) extraEvents.shift();
   }
   select(id, true);
@@ -595,5 +615,17 @@ $('play').onclick = () => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (adding) setAdding(false); else if (sel){ sel = null; clearConnections(); refresh(); } } });
 
 syncYear();
+
+// ---- hooks used by explore.js (search, Surprise me, tours, gallery) ----------
+window.HM = {
+  map, select, esc, fmtY, CATS,
+  get year(){ return year; },
+  setYear(y){ year = Math.max(-3000, Math.min(TODAY, Math.round(y))); syncYear(); yearChanged(); },
+  allEvents, inView, byId,
+  open(item){ openLink(item); },               // {qid, t, y, lat, lon, human, rel, article, sl}
+  showSteps(steps){ drawStops(steps.map((s, n) => ({c: [s.lon, s.lat], label: `${n + 1}. ${s.label}`})), []); },
+  clearSteps(){ clearConnections(); },
+  status
+};
 trace('app.js init finished');
 })();
