@@ -427,8 +427,7 @@ async function select(id, fly){
   $('back').onclick = () => { sel = null; clearConnections(); refresh(); };
   $('panel').querySelectorAll('.pbtn').forEach(b => b.onclick = () => {
     const name = b.dataset.p, hit = allEvents().find(x => x.cat === 'people' && articleTitle(x) === name);
-    if (hit) select(hit.id, true);
-    else window.open('https://en.wikipedia.org/wiki/' + encodeURIComponent(name.replace(/ /g, '_')), '_blank', 'noopener');
+    if (hit) select(hit.id, true); else openPerson(name, b);
   });
   $('cf').onsubmit = ev => { ev.preventDefault(); const v = $('ct').value.trim(); if (!v) return;
     Store.addComment(id, {by:'You', at:new Date().toLocaleDateString(), txt:v}); select(id); };
@@ -558,6 +557,29 @@ function fitConnections(e){
   const b = new maplibregl.LngLatBounds([e.lon, e.lat], [e.lon, e.lat]);
   for (const l of connLinks) if (l.lat !== null) b.extend([l.lon, l.lat]);
   map.fitBounds(b, {padding: 60, maxZoom: 9});
+}
+
+// open a person by Wikipedia title even when their birth year isn't loaded: look up birth and birthplace on Wikidata
+async function openPerson(name, btn){
+  const fallback = () => { location.href = 'https://en.wikipedia.org/wiki/' + encodeURIComponent(name.replace(/ /g, '_')); };
+  try {
+    if (btn) btn.disabled = true;
+    const api = 'https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims|sitelinks|labels&languages=en';
+    const j = await (await fetch(api + '&sites=enwiki&titles=' + encodeURIComponent(name))).json();
+    const ent = Object.values(j.entities || {})[0]; if (!ent || !ent.claims) return fallback();
+    const val = p => ent.claims[p] && ent.claims[p][0].mainsnak.datavalue && ent.claims[p][0].mainsnak.datavalue.value;
+    const born = val('P569'), bp = val('P19');
+    const y = born ? yr(born.time.replace(/^\+/, '')) : year;
+    let lat = null, lon = null;
+    if (bp && bp.id){
+      const k = await (await fetch(api + '&ids=' + bp.id)).json();
+      const c = k.entities[bp.id].claims.P625; const v = c && c[0].mainsnak.datavalue && c[0].mainsnak.datavalue.value;
+      if (v){ lat = v.latitude; lon = v.longitude; }
+    }
+    if (lat === null) return fallback();
+    openLink({qid: ent.id, t: (ent.labels.en && ent.labels.en.value) || name, y, lat, lon, cat: 'people', human: true,
+      sl: Object.keys(ent.sitelinks || {}).length, article: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(name.replace(/ /g, '_'))});
+  } catch { fallback(); }
 }
 
 function openLink(l){
