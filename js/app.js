@@ -46,6 +46,10 @@ function unwrap(coords){ const out = []; let prev = null;
   return out; }
 const routesFor = e => { if (!e.article) return []; const t = decodeURIComponent(e.article.split('/wiki/')[1] || '').replace(/_/g, ' ');
   return (window.ROUTES || []).filter(r => (r.people || []).includes(t)); };
+// hand-written stories that name this person (by Wikipedia title) in their people list
+const storiesFor = e => { if (!e.article) return []; const t = decodeURIComponent(e.article.split('/wiki/')[1] || '').replace(/_/g, ' ');
+  return window.CURATED.filter(c => !c.route && c.id !== e.id && (c.people || []).includes(t)); };
+const articleTitle = e => e.article ? decodeURIComponent(e.article.split('/wiki/')[1] || '').replace(/_/g, ' ') : null;
 
 // ---- time scale: deep time is squeezed, recent centuries get room ---------
 const ANCHORS = [[-3000,0],[0,110],[1000,220],[1500,320],[1800,520],[1900,720],[2026,1000]];
@@ -410,6 +414,7 @@ async function select(id, fly){
     <div class="when">${esc(when)}${e.type ? ' · ' + esc(e.type) : ''}${e.by ? ' · added by ' + esc(e.by) : ''}</div>
     <div id="sum">${e.d ? `<p>${esc(e.d)}</p>` : (e.article ? '<p class="tiny">Loading summary…</p>' : '<p class="tiny">No English Wikipedia article for this one yet.</p>')}</div>
     ${e.article || wd ? `<div class="links">${e.article ? `<a href="${esc(e.article)}" target="_blank" rel="noopener">Read on Wikipedia</a>` : ''}${wd ? `<a href="${esc(wd)}" target="_blank" rel="noopener">Wikidata record</a>` : ''}</div>` : ''}
+    ${e.people && e.people.length && !e.route ? `<div class="tiny" style="margin-top:12px">People in this story</div><div class="ppl">${e.people.map(p => `<button class="ghost small pbtn" data-p="${esc(p)}">${esc(p.replace(/ \(.*\)$/, ''))}</button>`).join(' ')}</div>` : ''}
     ${e.src && e.src.length ? `<div class="tiny" style="margin-top:12px">Sources</div><ul class="src">${e.src.map(([n,u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>` : ''}
     ${e.src && !e.src.length && e.trust !== 'wiki' ? `<p class="tiny">No sources yet. ${e.trust === 'st' ? 'This is a personal account.' : 'Attaching one would mark it sourced.'}</p>` : ''}
     ${e.mine ? '<button class="ghost" id="del" style="margin-top:10px">Remove my memory</button>' : ''}
@@ -420,6 +425,11 @@ async function select(id, fly){
       <div class="tiny" style="margin-top:6px">For now comments are saved in this browser only.</div>
     </div>`;
   $('back').onclick = () => { sel = null; clearConnections(); refresh(); };
+  $('panel').querySelectorAll('.pbtn').forEach(b => b.onclick = () => {
+    const name = b.dataset.p, hit = allEvents().find(x => x.cat === 'people' && articleTitle(x) === name);
+    if (hit) select(hit.id, true);
+    else window.open('https://en.wikipedia.org/wiki/' + encodeURIComponent(name.replace(/ /g, '_')), '_blank', 'noopener');
+  });
   $('cf').onsubmit = ev => { ev.preventDefault(); const v = $('ct').value.trim(); if (!v) return;
     Store.addComment(id, {by:'You', at:new Date().toLocaleDateString(), txt:v}); select(id); };
   if ($('del')) $('del').onclick = () => { Store.removeMemory(id); sel = null; refresh(); };
@@ -465,8 +475,8 @@ async function showConnections(e){
   const groups = new Map();
   links.forEach((l, i) => { if (!groups.has(l.rel)) groups.set(l.rel, []); groups.get(l.rel).push([l, i]); });
   const onMap = links.filter(l => l.lat !== null).length;
-  const journeys = routesFor(e);
-  $('conn').innerHTML = `<h3>Connections</h3>` + (journeys.length ? `<div class="cgroup"><div class="crel">Journeys (on the numbered route)</div>${journeys.map(r => `<button class="clink" data-route="rt-${esc(r.id)}"><span class="y">${esc(fmtY(yr(r.stops[0].d)))}</span><img class="ico" src="${HMIcons.url(r.cat, 'ok')}" alt=""><span>${esc(r.t)}</span></button>`).join('')}</div>` : '') + (links.length ? `
+  const journeys = routesFor(e), stories = storiesFor(e);
+  $('conn').innerHTML = `<h3>Connections</h3>` + (stories.length ? `<div class="cgroup"><div class="crel">Stories on this map</div>${stories.map(s => `<button class="clink" data-story="${esc(s.id)}"><span class="y">${esc(fmtY(s.y))}</span><img class="ico" src="${HMIcons.url(s.cat || TYPE_TO_CAT[s.type] || 'milestone', 'ok')}" alt=""><span>${esc(s.t)}</span></button>`).join('')}</div>` : '') + (journeys.length ? `<div class="cgroup"><div class="crel">Journeys (on the numbered route)</div>${journeys.map(r => `<button class="clink" data-route="rt-${esc(r.id)}"><span class="y">${esc(fmtY(yr(r.stops[0].d)))}</span><img class="ico" src="${HMIcons.url(r.cat, 'ok')}" alt=""><span>${esc(r.t)}</span></button>`).join('')}</div>` : '') + (links.length ? `
     <p class="tiny">${links.length} connection${links.length > 1 ? 's' : ''}${onMap ? `, ${onMap} with a location` : ''}. ${e.cat === 'people' ? 'The black numbered line is their route through life, in date order.' : 'People are listed here; click one to see their route.'} Click any connection to open it.</p>
     ${onMap ? '<button class="ghost" id="connFit">Zoom map to these</button>' : ''}
     ${[...groups].map(([rel, items]) => `<div class="cgroup"><div class="crel">${esc(rel)}</div>
@@ -476,6 +486,7 @@ async function showConnections(e){
     : `<p class="tiny">${res.ok ? (journeys.length ? '' : 'No connections on record yet.') : 'Couldn’t load connections right now.'}</p>`);
   $('conn').onclick = ev => {
     const b = ev.target.closest('.clink'); if (b && b.dataset.route){ select(b.dataset.route, true); return; }
+    if (b && b.dataset.story){ select(b.dataset.story, true); return; }
     if (b && !b.disabled){ openLink(connLinks[+b.dataset.i]); return; }
     const s = ev.target.closest('.cshow'); if (s){ s.closest('.cgroup').querySelectorAll('.more').forEach(x => x.classList.remove('more')); s.remove(); }
     if (ev.target.id === 'connFit') fitConnections(e);

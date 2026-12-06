@@ -140,13 +140,13 @@
               S('1609-09-19', 'Reaches the Albany area', 42.65, -73.75), S('1609-11-07', 'Arrives at Dartmouth, England', 50.35, -3.58)] }
     ,
     // ---- lives with Michigan ties -------------------------------------------------
-    { id: 'henry-ford-life', t: 'Henry Ford: from the farm to Fordlândia', cat: 'milestone', people: ['Henry Ford'],
-      d: 'Henry Ford grew up on a Dearborn farm, built his first car in Detroit, founded Ford Motor Company, built the Highland Park and Rouge plants, and even tried to build a rubber town in the Amazon.',
+    { id: 'henry-ford-life', t: 'Henry Ford: from the farm to the Rouge', cat: 'milestone', people: ['Henry Ford'],
+      d: 'Henry Ford grew up on a Dearborn farm, built his first car in Detroit, founded Ford Motor Company, and built the Highland Park and Rouge plants. (His Amazon rubber town, Fordlândia, he ran from Dearborn and never visited; it shows under his connections.)',
       src: [W('Henry Ford'), W('Fordlândia')],
       stops: [S('1863-07-30', 'Born on a farm in Springwells Township (Dearborn)', 42.31, -83.21), S('1879-12-01', 'Moves to Detroit as an apprentice machinist', 42.33, -83.05),
               S('1896-06-04', 'Tests the Quadricycle', 42.3345, -83.0505), S('1903-06-16', 'Founds Ford Motor Company', 42.36, -83.03),
               S('1910-01-01', 'Opens the Highland Park plant; the moving assembly line follows', 42.4135, -83.0995), S('1917-01-01', 'Begins the River Rouge complex', 42.30, -83.16),
-              S('1928-01-01', 'Starts Fordlândia in the Brazilian Amazon', -3.83, -55.50), S('1947-04-07', 'Dies at Fair Lane, Dearborn', 42.317, -83.234)] },
+              S('1947-04-07', 'Dies at Fair Lane, Dearborn', 42.317, -83.234)] },
 
     { id: 'malcolm-x-life', t: 'Malcolm X: from Lansing to Harlem', cat: 'politics', people: ['Malcolm X'],
       d: 'Malcolm X grew up partly in Lansing, Michigan, where his family’s home was burned. He became the best-known voice of the Nation of Islam, broke with it, made the pilgrimage to Mecca, and was assassinated in New York.',
