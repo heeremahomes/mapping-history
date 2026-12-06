@@ -113,6 +113,8 @@ log(`Wikipedia population tables found for ${filled} of ${withArt.length} cities
 const out = [];
 for (const [qid, c] of cities) {
   const pts = [...c.pts].sort((a, b) => a[0] - b[0]);
+  // a count under a fifth of the one before is a misread table cell (often a year), not a real collapse
+  for (let i = 1; i < pts.length; i++) if (pts[i][1] < pts[i - 1][1] * 0.2) { pts.splice(i, 1); i--; }
   // drop one-off spikes and dips: usually a metro-area figure mixed in with city-proper counts
   for (let i = 1; i < pts.length - 1; i++) {
     const r1 = pts[i][1] / pts[i - 1][1], r2 = pts[i][1] / pts[i + 1][1];
