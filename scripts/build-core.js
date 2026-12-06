@@ -43,19 +43,19 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   // The region that gets the deep treatment: anything Wikidata places in Michigan (P131).
   // Regions that get a deep pass with much lower notability bars than the worldwide one.
   //  - Michigan: everything Wikidata places in the state.
-  //  - The rest of the world outside Europe, the US, Canada and Russia: Wikipedia's coverage leans
+  //  - The rest of the world outside Europe, the US and Russia (Canada included): Wikipedia's coverage leans
   //    heavily toward Europe and North America, so those regions look empty with the worldwide bar.
   const SPARSE_CONTINENTS = 'wd:Q15 wd:Q48 wd:Q18 wd:Q538 wd:Q49 wd:Q3960 wd:Q55643'; // Africa, Asia, S. America, Oceania, N. America, Australia
   const REGIONS = [
     { key: 'michigan', name: 'Michigan', links: { people: 2, default: 0 },
       filter: v => `${v} wdt:P131* wd:Q1166 .` },
-    { key: 'world', name: 'Africa, Asia, Latin America & Oceania', links: { people: 12, building: 1, place: 1, other: 0 },
+    { key: 'world', name: 'Africa, Asia, Latin America, Canada & Oceania', links: { people: 12, building: 1, place: 1, other: 0 },
       only: ['people', 'building', 'place', 'other'],
       slices: [[-3000, 1799], [1800, 1899], [1900, 1929], [1930, 1959], [1960, 1989], [1990, 2026]],
       countries: [],
       // the country list is looked up once per build (joining on continents inside each query is too slow)
       prepare: async (run) => {
-        const rows = await run(`${PREFIX}SELECT DISTINCT ?cty WHERE { ?cty wdt:P31 wd:Q6256 . VALUES ?cont { ${SPARSE_CONTINENTS} } ?cty wdt:P30 ?cont . FILTER(?cty NOT IN (wd:Q30, wd:Q16, wd:Q159)) }`);
+        const rows = await run(`${PREFIX}SELECT DISTINCT ?cty WHERE { ?cty wdt:P31 wd:Q6256 . VALUES ?cont { ${SPARSE_CONTINENTS} } ?cty wdt:P30 ?cont . FILTER(?cty NOT IN (wd:Q30, wd:Q159)) }`);
         return rows.map(b => 'wd:' + b.cty.value.split('/').pop());
       },
       filter(v) { return `VALUES ?cty { ${this.countries.join(' ')} } ${v} wdt:P17 ?cty .`; } }

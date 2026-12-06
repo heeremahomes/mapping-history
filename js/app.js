@@ -239,12 +239,26 @@ function refresh(){
   }
   const score = e => ((e.sl || 0) + 1) * (KIND_WEIGHT[e.cat] ?? 1);
   theirs.sort((a, b) => score(b[0]) - score(a[0]));
-  const cap = capFor(z), taken = {}, chosen = [];
+  const cap = capFor(z), taken = {}, chosen = [], used = new Set();
+  const kindOk = it => { const c = it[0].cat || 'other', lim = shareFor(c, z); return lim >= 1 || (taken[c] || 0) < cap * lim; };
+  const take = it => { const c = it[0].cat || 'other'; taken[c] = (taken[c] || 0) + 1; chosen.push(it); used.add(it); };
+  // First, every part of the view gets a fair share, so well-documented Europe doesn't crowd out
+  // Africa, South America or Canada; then the rest go to the biggest stories anywhere.
+  const GX = 12, GY = 7, cells = new Map();
+  const vw = vb.getWest(), ve = vb.getEast(), vs = vb.getSouth(), vn = vb.getNorth();
+  for (const it of theirs){
+    const e = it[0];
+    const gx = Math.floor((((e.lon - vw) % 360 + 360) % 360) / Math.max(1e-9, ve - vw) * GX), gy = Math.floor((e.lat - vs) / Math.max(1e-9, vn - vs) * GY);
+    if (gx < 0 || gx >= GX || gy < 0 || gy >= GY) continue;
+    const k = gx * 100 + gy; let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(it);
+  }
+  if (cells.size){
+    const per = Math.max(2, Math.floor(cap * 0.45 / cells.size));
+    for (const l of cells.values()){ let n = 0; for (const it of l){ if (n >= per) break; if (kindOk(it)){ take(it); n++; } } }
+  }
   for (const it of theirs){
     if (chosen.length >= cap) break;
-    const c = it[0].cat || 'other', lim = shareFor(c, z);
-    if (lim < 1 && (taken[c] || 0) >= cap * lim) continue;
-    taken[c] = (taken[c] || 0) + 1; chosen.push(it);
+    if (!used.has(it) && kindOk(it)) take(it);
   }
   const picked = ourList.concat(chosen);
   if (sel && !picked.some(p => p[0].id === sel)){ const s = byId(sel); if (s) picked.push([s, 1]); }

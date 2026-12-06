@@ -30,6 +30,14 @@ function kindOf(title, text, tags) {
   if (/\b(fire|wreck|disaster|tornado|flood|explosion|shipwreck|sinking|epidemic)\b/.test(t)) return 'disaster';
   if (/\b(treaty|convention|council|capitol|courthouse|county seat|legislature|strike|union|suffrage)\b/.test(t)) return 'politics';
   if (/\b(born|birthplace|boyhood|grave|burial)\b/.test(t)) return 'people';
+  const start = text.slice(0, 350).toLowerCase();
+  const BUILT = /\b(church|chapel|cathedral|temple|synagogue|mosque|school|academy|college|university|house|home|residence|mansion|hall|hotel|inn|theater|theatre|opera|library|lighthouse|light station|depot|station|mill|bridge|building|block|store|factory|plant|company|bank|hospital|cemetery|museum|tavern|farm|park|fort)\b/;
+  if (!BUILT.test(t) && /\b(settled|founded|platted|incorporated|organized as a (village|township|city)|named for|named after)\b/.test(start)) return 'place';
+  if (/\b(company|corporation|industry|factory|plant|works|mine|mining|lumber|brewery|motor)\b/.test(t) || /\b(auto industry|mining industry|lumbering industry)\b/.test(tags.toLowerCase())) return 'building';
+  if (/\b(trail|road|highway|canal|railroad|railway|ferry|portage)\b/.test(t)) return 'other';
+  if (/\b(indian|native|ojibwa|odawa|ottawa|potawatomi|anishinaabe|mission)\b/.test(t) || /native people/.test(tags.toLowerCase())) return 'culture';
+  if (/african-american history/.test(tags.toLowerCase()) && !BUILT.test(t)) return 'politics';
+  if (!BUILT.test(t) && /\b(was born|lived here|his home|her home)\b/.test(start)) return 'people';
   if (/\b(church|chapel|cathedral|temple|synagogue|mosque|school|academy|college|university|house|home|residence|mansion|hall|hotel|inn|theater|theatre|opera|library|lighthouse|light station|depot|station|mill|bridge|building|block|store|factory|plant|company|bank|hospital|cemetery|museum|tavern|farm|park|fort)\b/.test(t)) return 'building';
   if (/\b(village|township|city of|town of|settlement|founding|platted)\b/.test(t) || /\b(was founded|was platted|first settled|was settled)\b/.test(all.slice(0, 300))) return 'place';
   if (/\b(first|oldest|earliest)\b/.test(t)) return 'milestone';
