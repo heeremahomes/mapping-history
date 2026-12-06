@@ -40,11 +40,11 @@
     map.addSource('cities', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
     const sq = ['sqrt', ['get', 'p']];
     map.addLayer({id:'cities-fill', type:'circle', source:'cities', paint:{
-      'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 1, ['max', 1.5, ['*', sq, 0.0035]], 5, ['max', 2, ['*', sq, 0.012]], 10, ['max', 3, ['*', sq, 0.06]]],
-      'circle-color': '#e0a030', 'circle-opacity': 0.28, 'circle-stroke-color': '#b07818', 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.5}}, before);
+      'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 1, ['max', 2, ['*', sq, 0.006]], 5, ['max', 3, ['*', sq, 0.022]], 10, ['max', 4, ['*', sq, 0.09]]],
+      'circle-color': '#f0a020', 'circle-opacity': 0.38, 'circle-stroke-color': '#a86a00', 'circle-stroke-width': 1.5, 'circle-stroke-opacity': 0.8}}, before);
     map.addLayer({id:'cities-label', type:'symbol', source:'cities', minzoom: 5,
-      filter: ['>=', ['get', 'p'], ['interpolate', ['linear'], ['zoom'], 5, 1000000, 7, 150000, 9, 10000]],
-      layout:{'text-field': ['concat', ['get', 'name'], ' ', ['get', 'lab']], 'text-size': 11, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-optional': true},
+      filter: ['>=', ['get', 'p'], ['interpolate', ['linear'], ['zoom'], 5, 1500000, 7, 300000, 9, 40000, 11, 8000]],
+      layout:{'text-field': ['concat', ['get', 'name'], ' ', ['get', 'lab']], 'text-size': 12, 'text-font': ['Noto Sans Regular'], 'text-allow-overlap': true, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-optional': true},
       paint:{'text-color': '#7a5410', 'text-halo-color': 'rgba(255,255,255,.85)', 'text-halo-width': 1.4}}, before);
     try {
       const res = await fetch('data/cities.json?v=' + (window.HM_VERSION || ''), {cache: 'no-cache'});
