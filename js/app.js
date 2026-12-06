@@ -201,10 +201,11 @@ map.on('load', () => {
 function capFor(z){ return z < 2.5 ? 700 : z < 4 ? 1100 : z < 6 ? 1600 : z < 8 ? 2500 : 4000; }
 // Events get first claim on the limited pins when zoomed out; people and town foundings are many,
 // so they count for less and fill in as you zoom closer.
-const KIND_WEIGHT = {war:1.6, disaster:1.8, politics:1.5, odd:1.8, culture:1.2, other:1.1, milestone:1.4, building:0.8, place:0.45, people:0.4, local:0.8};
+const KIND_WEIGHT = {war:1.6, disaster:1.8, politics:1.5, odd:1.8, culture:1.2, other:1.1, milestone:1.4, building:0.6, place:0.45, people:0.4, local:0.8};
 function shareFor(cat, z){ // most of the zoomed-out pins one kind may take
   if (cat === 'people') return z < 4 ? 0.18 : z < 6 ? 0.25 : z < 8 ? 0.35 : 1;
   if (cat === 'place')  return z < 4 ? 0.12 : z < 6 ? 0.18 : z < 8 ? 0.28 : 1;
+  if (cat === 'building') return z < 4 ? 0.18 : z < 6 ? 0.25 : z < 8 ? 0.35 : 1;
   return 1;
 }
 let refreshN = 0;
