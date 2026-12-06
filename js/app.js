@@ -23,7 +23,7 @@ const TYPE_TO_CAT = {
   'Battle':'war','War':'war','Siege':'war','Conflict':'war',
   'Disaster':'disaster','Epidemic':'disaster','Shipwreck':'disaster',
   'Politics':'politics','Treaty':'politics','Law':'politics','Labor':'politics','Civic':'politics','Preservation':'politics',
-  'Odd story':'odd',
+  'Odd story':'odd', 'People':'people',
   'Building':'building','Fort':'building','Engineering':'building','Park':'building','Art':'building',
   'Sports':'culture','Culture':'culture','Food':'building','Media':'building','Business':'building','Education':'building',
   'Founding':'place','Settlement':'place',
@@ -150,6 +150,12 @@ map.on('load', () => {
     const hit = map.queryRenderedFeatures(e.point, {layers:['ev-dots']});
     if (hit.length && !adding){ select(hit[0].properties.id); return; }
     if (adding){ openAdd(e.lngLat.lat, e.lngLat.lng); return; }
+    const city = Cities.at(e.point);
+    if (city){
+      const exact = city.ny === year;
+      new maplibregl.Popup({offset: 6}).setLngLat(e.lngLat).setHTML(`<div class="landpop"><b>${esc(city.name)}</b><br>${exact ? '' : 'about '}${Number(city.p).toLocaleString()} people in ${esc(fmtY(year))}<br><small>${exact ? 'count' : 'nearest count: ' + Number(city.np).toLocaleString() + ' in ' + esc(fmtY(city.ny))} · first count ${esc(fmtY(city.first))} · Wikidata</small><br><a href="https://www.wikidata.org/wiki/${esc(city.qid)}" target="_blank" rel="noopener">Population figures</a></div>`).addTo(map);
+      return;
+    }
     const land = Borders.at(e.point);
     if (land){
       const wp = land.wikipedia ? (String(land.wikipedia).startsWith('http') ? land.wikipedia : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(String(land.wikipedia).replace(/ /g, '_'))) : null;
@@ -161,7 +167,7 @@ map.on('load', () => {
     if (deep !== lastDeep){ lastDeep = deep; loadData(); }
     refresh(); loadLocal(); writeHash();
   });
-  // journeys: faint lines while their years are on the timeline
+  // journeys: drawn only while one is selected
   map.addSource('routes', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'route-lines', type:'line', source:'routes', layout:{'line-cap':'round','line-join':'round'},
     paint:{'line-color':['get','color'], 'line-width':3, 'line-opacity':['*', 0.55, ['get','o']]}}, 'ev-sel');
@@ -169,7 +175,8 @@ map.on('load', () => {
   map.on('mouseenter','route-lines', () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave','route-lines', () => map.getCanvas().style.cursor = '');
   Borders.init(map, 'route-lines');
-  Borders.update(year);
+  Borders.update(year); Cities.update(year);
+  Cities.init(map, 'route-lines'); Cities.update(year);
   // connections: lines and labelled points for whatever is selected
   map.addSource('conn', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'conn-spoke', type:'line', source:'conn', filter:['==',['get','role'],'spoke'],
@@ -335,10 +342,12 @@ function buildFilters(){
   $('filters').innerHTML = `<details class="filters" open>
     <summary><span>Show</span><span class="fbtns"><button type="button" id="fAll">All</button><button type="button" id="fNone">None</button></span></summary>
     <label class="cb layer"><input type="checkbox" id="bordersOn" checked><span class="swatch"></span><span class="cn">Historical borders</span></label>
+    <label class="cb layer"><input type="checkbox" id="citiesOn" checked><span class="swatch city"></span><span class="cn">City sizes</span></label>
     <div class="catlist">${CATS.filter(c => !c.hidden).map(c => `<label class="cb"><input type="checkbox" data-c="${c.key}" checked>
       <img class="ico" src="${HMIcons.url(c.key, 'wiki')}" alt=""><span class="cn">${esc(c.name)}</span><span class="n" id="n-${c.key}"></span></label>`).join('')}</div>
   </details>`;
   $('filters').addEventListener('change', ev => {
+    if (ev.target.id === 'citiesOn'){ Cities.setVisible(ev.target.checked); return; }
     if (ev.target.id === 'bordersOn'){ Borders.setVisible(ev.target.checked); if (ev.target.checked) Borders.update(year); return; }
     const cb = ev.target.closest('input[data-c]'); if (!cb) return;
     showCat[cb.dataset.c] = cb.checked;

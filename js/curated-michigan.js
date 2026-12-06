@@ -6,6 +6,8 @@
 (function(){
   const MM = ['Michigan Manual: Chronology of Michigan History', 'https://www.legislature.mi.gov/documents/2021-2022/michiganmanual/2021-MM-P0003-P0019.pdf'];
   const GRPM = ['Grand Rapids Public Museum: GR175, 175 Pictures', 'https://www.grpm.org/gr175/'];
+  const W = t => ['Wikipedia: ' + t, 'https://en.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_'))];
+  const S = (id, y, lat, lon, t, d, src, type) => ({id: 'mi-' + id, y, lat, lon, t, d, src: [src], trust: 'ok', type: type || ''});
   const E = (id, y, lat, lon, t, d, src, type) => ({id: 'mi-' + id, y, lat, lon, t, d, src: [src], trust: 'ok', type: type || ''});
 
   const list = [
@@ -150,6 +152,44 @@
     E('gr-flood-2013', 2013, 42.9700, -85.6750, 'April flood swamps downtown', 'The Grand River flooded downtown in April 2013.', GRPM, 'Disaster'),
     E('gr-aamuseum-2015', 2015, 42.9636, -85.6690, 'African American Museum and Archives opens', 'The Grand Rapids African American Museum and Archives opened.', GRPM, 'Culture'),
     E('gr-bliss-2016', 2016, 42.9701, -85.6714, 'Rosalynn Bliss, first woman mayor', 'Rosalynn Bliss, the city’s first female mayor, took office on January 1, 2016.', GRPM, 'Politics')
+,
+    // ---- Underground Railroad in Michigan -----------------------------------------------
+    S('ugrr-blackburn-1833', 1833, 42.3320, -83.0450, 'Blackburn riots: a rescue at the Detroit jail',
+      'Thornton and Lucie Blackburn had escaped slavery in Louisville in 1831 and lived in Detroit for two years before slave catchers had them jailed in June 1833. Lucie got out by trading clothes with a visitor and was taken across the river to Canada; a crowd freed Thornton on the way to the boat. The unrest that followed is counted as Detroit’s first race riot, and Canada’s refusal to send the couple back set a lasting precedent.',
+      W('Blackburn Riots'), 'Odd story'),
+    S('ugrr-secondbaptist-1836', 1836, 42.3356, -83.0418, 'Second Baptist Church, Detroit',
+      'Founded in 1836 by thirteen formerly enslaved people, Second Baptist became a station on the Underground Railroad, sheltering freedom seekers before they crossed the Detroit River to Canada.',
+      W('Second Baptist Church (Detroit, Michigan)'), 'Building'),
+    S('ugrr-raisin-1839', 1839, 41.950, -84.010, 'Laura Haviland’s Raisin Institute',
+      'Quakers Laura and Charles Haviland hid freedom seekers on their farm near Adrian, often called the first Underground Railroad station in Michigan, and in 1839 opened the Raisin Institute, a school open to students of every race and both sexes. (Pin is near the farm’s township; exact spot approximate.)',
+      W('Laura Smith Haviland'), 'Culture'),
+    S('ugrr-hussey-1840', 1840, 42.3192, -85.1825, 'Erastus Hussey’s Battle Creek station',
+      'From 1840 Quaker Erastus Hussey ran the Battle Creek station of the Underground Railroad from his home, helped by freedom seekers like Samuel Strother who settled in town. He later helped found the Republican Party.',
+      ['Michigan Historical Marker S637: Erastus Hussey, Stationmaster', 'https://www.hmdb.org/m.asp?m=177310'], 'Culture'),
+    S('ugrr-thomas-1840s', 1843, 42.1145, -85.6355, 'Dr. Nathan Thomas House, Schoolcraft',
+      'Dr. Nathan Thomas and his wife Pamela sheltered freedom seekers in their Schoolcraft house, a stop on the line from Cass County toward Battle Creek. The house still stands at 613 East Cass Street.',
+      ['Michigan Freedom Trail (Michigan History Center)', 'https://storymaps.arcgis.com/stories/0974649774ec43c7884fb8e8ac16a397'], 'Building'),
+    S('ugrr-crosswhite-1847', 1847, 42.2722, -84.9630, 'The Crosswhite affair, Marshall',
+      'In January 1847 Kentucky slave catchers came for Adam Crosswhite and his family, who had escaped in 1843. More than a hundred Marshall residents surrounded the house, stalled the catchers in court and got the family on the way to Canada. The case was cited by Southern lawmakers demanding the Fugitive Slave Act of 1850.',
+      W('Adam Crosswhite'), 'Odd story'),
+    S('ugrr-cassraid-1847', 1847, 41.9195, -85.9155, 'The Kentucky raid on Cass County',
+      'In August 1847 armed Kentuckians raided Quaker farms around Vandalia to seize freedom seekers. Local people, Black and white, surrounded them; a judge in Cassopolis released the captives, and dozens of freedom seekers then left for Canada.',
+      W('Kentucky raid in Cass County (1847)'), 'Odd story'),
+    S('ugrr-freedomact-1855', 1855, 42.7336, -84.5555, 'Michigan’s Personal Freedom Act',
+      'Michigan’s legislature passed a law guaranteeing jury trials and legal defense to anyone accused of being a fugitive slave, putting the state openly against the federal Fugitive Slave Act.',
+      W('Personal liberty laws'), 'Politics'),
+    S('ugrr-truth-1857', 1857, 42.3211, -85.1797, 'Sojourner Truth moves to Battle Creek',
+      'Sojourner Truth settled in the Spiritualist village of Harmonia near Battle Creek in 1857 and later in Battle Creek itself, where she lived until her death in 1883. She is buried in Oak Hill Cemetery.',
+      W('Sojourner Truth'), 'People'),
+    S('ugrr-browndouglass-1859', 1859, 42.3332, -83.0391, 'John Brown meets Frederick Douglass in Detroit',
+      'On March 12, 1859, John Brown, having just brought eleven freedom seekers to Canada, met Frederick Douglass and Black Detroit leaders at William Webb’s house. Seven months later came his raid on Harpers Ferry.',
+      ['Michigan Historical Marker S0224: Frederick Douglass–John Brown Meeting', 'https://www.hmdb.org/m.asp?m=82809'], 'Odd story'),
+    S('gr-haviland-1898', 1898, 42.9634, -85.6681, 'Laura Smith Haviland dies in Grand Rapids',
+      'The abolitionist and Underground Railroad conductor died in Grand Rapids on April 20, 1898, at 89.',
+      W('Laura Smith Haviland'), 'People'),
+    S('ugrr-gateway-2001', 2001, 42.3281, -83.0444, 'Gateway to Freedom memorial',
+      'A sculpture by Ed Dwight in Hart Plaza honors Detroit’s place as one of the last stops on the Underground Railroad. Its partner, the Tower of Freedom, stands across the river in Windsor.',
+      W('Gateway to Freedom International Memorial to the Underground Railroad'), 'Culture')
   ];
   window.CURATED = (window.CURATED || []).concat(list);
 })();

@@ -1,0 +1,67 @@
+// Cities that grow: a circle for each city sized by its population in the slider's year.
+// Figures are Wikidata's dated population counts (mostly censuses). Between two counts the size
+// is estimated by steady growth; before a city's first count it isn't drawn.
+(function(){
+  'use strict';
+  let map = null, list = null, on = true, lastYear = null;
+  const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
+
+  function popAt(pts, y){
+    if (y < pts[0][0]) return null;
+    for (let i = pts.length - 1; i >= 0; i--){
+      if (pts[i][0] <= y){
+        const a = pts[i], b = pts[i + 1];
+        if (!b || a[0] === y) return {p: a[1], near: a};
+        const f = (y - a[0]) / (b[0] - a[0]);
+        const p = Math.round(Math.exp(Math.log(a[1]) + f * (Math.log(b[1]) - Math.log(a[1]))));   // steady (compound) growth
+        return {p, near: (y - a[0]) <= (b[0] - y) ? a : b};
+      }
+    }
+    return null;
+  }
+
+  function update(year){
+    if (year != null) lastYear = year;
+    if (!map || !list || !on) return;
+    const y = lastYear, feats = [];
+    for (const [qid, name, lat, lon, pts] of list){
+      const r = popAt(pts, y); if (!r) continue;
+      feats.push({type:'Feature', geometry:{type:'Point', coordinates:[lon, lat]},
+        properties:{qid, name, p: r.p, lab: fmt(r.p), ny: r.near[0], np: r.near[1], first: pts[0][0]}});
+    }
+    feats.sort((a, b) => b.properties.p - a.properties.p);   // big circles underneath small ones
+    const src = map.getSource('cities'); if (src) src.setData({type:'FeatureCollection', features: feats});
+  }
+
+  async function init(m, before){
+    map = m;
+    map.addSource('cities', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
+    const sq = ['sqrt', ['get', 'p']];
+    map.addLayer({id:'cities-fill', type:'circle', source:'cities', paint:{
+      'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 1, ['max', 1.5, ['*', sq, 0.0035]], 5, ['max', 2, ['*', sq, 0.012]], 10, ['max', 3, ['*', sq, 0.06]]],
+      'circle-color': '#e0a030', 'circle-opacity': 0.28, 'circle-stroke-color': '#b07818', 'circle-stroke-width': 1, 'circle-stroke-opacity': 0.5}}, before);
+    map.addLayer({id:'cities-label', type:'symbol', source:'cities', minzoom: 5,
+      filter: ['>=', ['get', 'p'], ['interpolate', ['linear'], ['zoom'], 5, 1000000, 7, 150000, 9, 10000]],
+      layout:{'text-field': ['concat', ['get', 'name'], ' ', ['get', 'lab']], 'text-size': 11, 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-optional': true},
+      paint:{'text-color': '#7a5410', 'text-halo-color': 'rgba(255,255,255,.85)', 'text-halo-width': 1.4}}, before);
+    try {
+      const res = await fetch('data/cities.json?v=' + (window.HM_VERSION || ''), {cache: 'no-cache'});
+      if (!res.ok) return;
+      list = (await res.json()).cities || [];
+      update();
+    } catch {}
+  }
+
+  function setVisible(v){
+    on = v;
+    for (const id of ['cities-fill', 'cities-label']) if (map && map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none');
+    if (v) update();
+  }
+  function at(point){
+    if (!map || !on || !map.getLayer('cities-fill')) return null;
+    const f = map.queryRenderedFeatures(point, {layers: ['cities-fill']});
+    return f.length ? f[f.length - 1].properties : null;   // the smallest (top) circle
+  }
+  const ready = () => !!list;
+  window.Cities = {init, update, setVisible, at, ready, popAt};
+})();

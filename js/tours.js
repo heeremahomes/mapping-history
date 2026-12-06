@@ -144,5 +144,33 @@
         {y: 1865, lat: 31.656, lon: -83.384, z: 9, t: 'May 1865: Michigan cavalry capture Jefferson Davis', open: 'mi-davis-1865',
          text: 'Troopers of the Fourth Michigan Cavalry captured the Confederate president near Irwinville, Georgia.'}
       ] }
+    ,
+    { id: 'ugrr-michigan', t: 'The Underground Railroad in Michigan',
+      d: 'Follow the routes freedom seekers took across Michigan to Canada, and the people who hid them, in 11 stops.',
+      src: [['Michigan Freedom Trail (Michigan History Center)', 'https://storymaps.arcgis.com/stories/0974649774ec43c7884fb8e8ac16a397'], W('Underground Railroad')],
+      stops: [
+        {y: 1833, lat: 42.332, lon: -83.045, z: 13, t: '1833: the Blackburn rescue', open: 'mi-ugrr-blackburn-1833',
+         text: 'Detroit sat a river’s width from Canada, where slavery was outlawed in 1834. When slave catchers jailed Thornton and Lucie Blackburn, Detroiters broke them out and got them across.'},
+        {y: 1836, lat: 42.3356, lon: -83.0418, z: 14, t: '1836: Second Baptist Church', open: 'mi-ugrr-secondbaptist-1836',
+         text: 'Detroit’s oldest Black congregation became one of the last stops before the crossing.'},
+        {y: 1839, lat: 41.95, lon: -84.01, z: 10, t: '1839: Laura Haviland and the Raisin Institute', open: 'mi-ugrr-raisin-1839',
+         text: 'Quaker farms near Adrian took in freedom seekers coming up from Toledo. Laura Haviland would later go south herself to lead people out.'},
+        {y: 1843, lat: 41.9195, lon: -85.9155, z: 10, t: 'The Quaker line starts in Cass County', open: 'mi-ugrr-cassraid-1847',
+         text: 'Many freedom seekers came up from Indiana into Cass County. From there the Central Michigan route ran east, with a stop roughly every 15 miles, all the way to Detroit.'},
+        {y: 1843, lat: 42.1145, lon: -85.6355, z: 13, t: 'Schoolcraft: the Thomas house', open: 'mi-ugrr-thomas-1840s',
+         text: 'One of the first stops on that route east.'},
+        {y: 1840, lat: 42.3192, lon: -85.1825, z: 13, t: 'Battle Creek: Erastus Hussey', open: 'mi-ugrr-hussey-1840',
+         text: 'Hussey’s house was the Battle Creek station, the next stop east on the line through Marshall, Jackson and Ann Arbor.'},
+        {y: 1847, lat: 42.2722, lon: -84.963, z: 13, t: 'January 1847: the Crosswhite affair', open: 'mi-ugrr-crosswhite-1847',
+         text: 'Marshall’s townspeople turned back the catchers who came for Adam Crosswhite’s family.'},
+        {y: 1847, lat: 41.9195, lon: -85.9155, z: 11, t: 'August 1847: the Kentucky raid', open: 'mi-ugrr-cassraid-1847',
+         text: 'Armed raiders came for the Cass County settlements and were surrounded by the neighbors. Episodes like these fed the South’s push for the Fugitive Slave Act of 1850.'},
+        {y: 1855, lat: 42.7336, lon: -84.5555, z: 11, t: '1855: Michigan pushes back', open: 'mi-ugrr-freedomact-1855',
+         text: 'The state guaranteed accused fugitives a jury trial and a lawyer.'},
+        {y: 1859, lat: 42.3332, lon: -83.0391, z: 14, t: 'March 1859: Brown and Douglass in Detroit', open: 'mi-ugrr-browndouglass-1859',
+         text: 'John Brown came through Detroit with eleven freedom seekers and met Frederick Douglass before heading for Harpers Ferry.'},
+        {y: 2001, lat: 42.3281, lon: -83.0444, z: 13, t: 'Today: the Gateway to Freedom', open: 'mi-ugrr-gateway-2001',
+         text: 'The memorial in Hart Plaza looks across the river to its partner in Windsor, where the journey ended.'}
+      ] }
   ];
 })();

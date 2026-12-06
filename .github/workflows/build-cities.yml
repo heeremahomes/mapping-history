@@ -1,0 +1,50 @@
+name: Build city populations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/build-cities.mjs'
+      - '.github/workflows/build-cities.yml'
+  schedule:
+    - cron: '41 9 1 * *'   # once a month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: build-cities
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build city populations from Wikidata
+        run: node tools/build-cities.mjs
+      - name: Commit updated data
+        if: always()
+        run: |
+          git config user.name "history-mapped-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cities.json || true
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Update city populations from Wikidata"
+            for i in 1 2 3; do git pull --rebase origin main && git push && break; sleep 20; done
+          fi
+      - name: Ask GitHub Pages to republish
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${{ github.repository }}/pages/builds || true

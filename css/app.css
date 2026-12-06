@@ -184,3 +184,4 @@ label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
 @media(max-width:600px){.tools{order:3}}
 .clink.otd{align-items:flex-start;padding:8px 2px}
 .clink.otd .y{padding-top:1px}
+.cb.layer .swatch.city{border-radius:50%;width:14px;margin:0 3px;border-color:#b07818;background:rgba(224,160,48,.35)}
