@@ -153,7 +153,7 @@ map.on('load', () => {
     const city = Cities.at(e.point);
     if (city){
       const exact = city.ny === year;
-      new maplibregl.Popup({offset: 6}).setLngLat(e.lngLat).setHTML(`<div class="landpop"><b>${esc(city.name)}</b><br>${exact ? '' : 'about '}${Number(city.p).toLocaleString()} people in ${esc(fmtY(year))}<br><small>${exact ? 'count' : 'nearest count: ' + Number(city.np).toLocaleString() + ' in ' + esc(fmtY(city.ny))} · first count ${esc(fmtY(city.first))} · Wikidata</small><br><a href="https://www.wikidata.org/wiki/${esc(city.qid)}" target="_blank" rel="noopener">Population figures</a></div>`).addTo(map);
+      new maplibregl.Popup({offset: 6}).setLngLat(e.lngLat).setHTML(`<div class="landpop"><b>${esc(city.name)}</b><br>${exact ? '' : 'about '}${Number(city.p).toLocaleString()} people in ${esc(fmtY(year))}<br><small>${exact ? 'count' : 'nearest count: ' + Number(city.np).toLocaleString() + ' in ' + esc(fmtY(city.ny))} · first count ${esc(fmtY(city.first))} · census figures via Wikipedia &amp; Wikidata</small><br><a href="https://www.wikidata.org/wiki/${esc(city.qid)}" target="_blank" rel="noopener">Population figures</a></div>`).addTo(map);
       return;
     }
     const land = Borders.at(e.point);
