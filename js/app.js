@@ -199,6 +199,14 @@ map.on('load', () => {
 // Zoomed out, only the most notable pins show so the map never turns into a blob;
 // zooming in reveals more. Our own entries always show.
 function capFor(z){ return z < 2.5 ? 700 : z < 4 ? 1100 : z < 6 ? 1600 : z < 8 ? 2500 : 4000; }
+// Events get first claim on the limited pins when zoomed out; people and town foundings are many,
+// so they count for less and fill in as you zoom closer.
+const KIND_WEIGHT = {war:1.6, disaster:1.8, politics:1.5, odd:1.8, culture:1.2, other:1.1, milestone:1.4, building:0.8, place:0.45, people:0.4, local:0.8};
+function shareFor(cat, z){ // most of the zoomed-out pins one kind may take
+  if (cat === 'people') return z < 4 ? 0.18 : z < 6 ? 0.25 : z < 8 ? 0.35 : 1;
+  if (cat === 'place')  return z < 4 ? 0.12 : z < 6 ? 0.18 : z < 8 ? 0.28 : 1;
+  return 1;
+}
 let refreshN = 0;
 function refresh(){
   const rn = ++refreshN; if (rn <= 5) trace('refresh #' + rn + ' start');
@@ -220,8 +228,16 @@ function refresh(){
     if (!near(e)) continue;
     (e.trust === 'wiki' ? theirs : ourList).push([e, o]);
   }
-  theirs.sort((a, b) => (b[0].sl || 0) - (a[0].sl || 0));
-  const picked = ourList.concat(theirs.slice(0, capFor(z)));
+  const score = e => ((e.sl || 0) + 1) * (KIND_WEIGHT[e.cat] ?? 1);
+  theirs.sort((a, b) => score(b[0]) - score(a[0]));
+  const cap = capFor(z), taken = {}, chosen = [];
+  for (const it of theirs){
+    if (chosen.length >= cap) break;
+    const c = it[0].cat || 'other', lim = shareFor(c, z);
+    if (lim < 1 && (taken[c] || 0) >= cap * lim) continue;
+    taken[c] = (taken[c] || 0) + 1; chosen.push(it);
+  }
+  const picked = ourList.concat(chosen);
   if (sel && !picked.some(p => p[0].id === sel)){ const s = byId(sel); if (s) picked.push([s, 1]); }
   shownList = picked.map(p => p[0]);
   inYears = count;
@@ -230,9 +246,7 @@ function refresh(){
       w: e.trust === 'wiki' ? +Math.min(1, Math.log10((e.sl || 1) + 1) / 2.3).toFixed(3) : 0.6, sel: e.id === sel ? 1 : 0}}));
   const src = map.getSource && map.getSource('ev');
   if (src) src.setData({type:'FeatureCollection', features:feats});
-  const rsrc = map.getSource && map.getSource('routes');
-  if (rsrc) rsrc.setData({type:'FeatureCollection', features: window.CURATED.filter(e => e.route && show.ok && catOn(e) && vis(e)).map(e => ({type:'Feature',
-    properties:{id: e.id, color: colorOf(e.cat), o: vis(e)}, geometry:{type:'LineString', coordinates: unwrap(e.route.stops.map(s => [s.lon, s.lat]))}}))});
+  // journey lines only draw when a journey (or its traveller) is selected; see showRoute / drawConnections
   $('yearBig').textContent = fmtY(year);
   Borders.update(year);
   if (!sel && !adding) home();
@@ -340,8 +354,9 @@ function updateFilterCounts(){
 }
 
 function home(){
+  const sc = e => ((e.sl || 0) + 1) * (KIND_WEIGHT[e.cat] ?? 1);
   const top = inView().filter(e => e.trust !== 'wiki').concat(
-    inView().filter(e => e.trust === 'wiki').sort((a, b) => (b.sl || 0) - (a.sl || 0))).slice(0, 200)
+    inView().filter(e => e.trust === 'wiki').sort((a, b) => sc(b) - sc(a))).slice(0, 200)
     .sort((a, b) => a.y - b.y || (b.sl || 0) - (a.sl || 0));
   const total = inView().length;
   $('panel').innerHTML = `

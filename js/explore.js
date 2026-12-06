@@ -181,6 +181,38 @@
     if (ev.key === 'ArrowRight'){ $('tcNext').click(); } else if (ev.key === 'ArrowLeft'){ $('tcPrev').click(); }
   });
 
+  // ---- On this day (Wikipedia's daily feed) -------------------------------------------
+  const otdBtn = document.createElement('button'); otdBtn.type = 'button'; otdBtn.id = 'otdBtn'; otdBtn.textContent = 'On this day';
+  tools.appendChild(otdBtn);
+  const SKIP_DESC = /^(country|sovereign|capital|city|continent|island country|state |province|region|ocean|sea\b)/i;
+  async function onThisDay(){
+    const d = new Date(), mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+    const label = d.toLocaleDateString(undefined, {month: 'long', day: 'numeric'});
+    $('panel').innerHTML = `<button class="ghost" id="otdBack">← Events in view</button><h2 style="font-size:24px;margin-top:12px">On this day: ${esc(label)}</h2><p class="tiny" id="otdNote">Loading…</p><div id="otdList"></div>`;
+    $('otdBack').onclick = () => H.select('__none__');
+    let events = [];
+    try { events = (await getJSON(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`)).events || []; }
+    catch { if ($('otdNote')) $('otdNote').textContent = 'Couldn’t load today’s events right now.'; return; }
+    if (!$('otdList')) return;
+    const items = events.map(ev => {
+      const pages = (ev.pages || []).filter(p => p.coordinates);
+      const p = pages.find(x => !SKIP_DESC.test(x.description || '')) || pages[0] || null;
+      return {ev, p};
+    }).sort((a, b) => b.ev.year - a.ev.year);
+    $('otdNote').textContent = `${items.length} events from Wikipedia’s “On this day”. Those with a place open on the map.`;
+    $('otdList').innerHTML = items.map(({ev, p}, i) => `<button class="clink otd" data-i="${i}" ${p ? '' : 'disabled'}>
+      <span class="y">${esc(H.fmtY(ev.year))}</span><span>${esc(ev.text)}</span></button>`).join('');
+    $('otdList').onclick = x => {
+      const b = x.target.closest('.clink'); if (!b || b.disabled) return;
+      const {ev, p} = items[+b.dataset.i];
+      H.setYear(ev.year);
+      H.open({qid: p.wikibase_item || ('otd' + b.dataset.i), t: (p.titles && p.titles.normalized) || p.title, y: ev.year, lat: p.coordinates.lat, lon: p.coordinates.lon,
+        rel: 'On this day', article: p.content_urls && p.content_urls.desktop ? p.content_urls.desktop.page : null, sl: 50, cat: 'milestone'});
+      H.map.flyTo({center: [p.coordinates.lon, p.coordinates.lat], zoom: SKIP_DESC.test(p.description || '') ? 5 : 8, duration: 2000});
+    };
+  }
+  otdBtn.onclick = onThisDay;
+
   // ---- picture gallery of what's in view -----------------------------------------
   const thumbs = new Map();
   async function thumbsFor(titles){

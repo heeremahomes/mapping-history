@@ -33,11 +33,11 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
     { key: 'culture', name: 'Culture & sports', minLinks: 6, deepLinks: 1, regionLinks: 0, kind: 'event',
       roots: ['Q16510064','Q132241','Q4504495','Q476300','Q182832','Q464980','Q15275719','Q27968055','Q2627975','Q5389'] },
     { key: 'other', name: 'Other events', minLinks: 8, deepLinks: 2, regionLinks: 0, kind: 'other',
-      slices: [[-3000, 1799], [1800, 1899], [1900, 1929], [1930, 1949], [1950, 1969], [1970, 1989], [1990, 2005], [2006, 2026]] },
+      slices: [[-3000, 1499], [1500, 1699], [1700, 1799], [1800, 1859], [1860, 1899], [1900, 1929], [1930, 1949], [1950, 1969], [1970, 1989], [1990, 2005], [2006, 2026]] },
     { key: 'building', name: 'Buildings & institutions', minLinks: 12, deepLinks: 4, regionLinks: 0, kind: 'building', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
     { key: 'place', name: 'Towns & cities founded', minLinks: 15, deepLinks: 5, regionLinks: 0, kind: 'place', slices: [[-3000, 1499], [1500, 1799], [1800, 1899], [1900, 1949], [1950, 1989], [1990, 2026]] },
     { key: 'michigan', name: 'Michigan (sorted into the kinds above)', regionOnly: true, regionLinks: 0, kind: 'any',
-      regionSlices: [[-3000, 1899], [1900, 1979], [1980, 2026]] }
+      regionSlices: [[-3000, 1899], [1900, 1949], [1950, 1979], [1980, 1999], [2000, 2026]] }
   ];
 
   // The region that gets the deep treatment: anything Wikidata places in Michigan (P131).
