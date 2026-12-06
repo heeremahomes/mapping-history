@@ -1,6 +1,6 @@
 // Cities that grow: a circle for each city sized by its population in the slider's year.
 // Figures are Wikidata's dated population counts (mostly censuses). Between two counts the size
-// is estimated by steady growth; before a city's first count it isn't drawn.
+// is estimated by steady growth (not across gaps over 50 years); before a city's first count it isn't drawn.
 (function(){
   'use strict';
   let map = null, list = null, on = true, lastYear = null;
@@ -11,7 +11,9 @@
     for (let i = pts.length - 1; i >= 0; i--){
       if (pts[i][0] <= y){
         const a = pts[i], b = pts[i + 1];
-        if (!b || a[0] === y) return {p: a[1], near: a};
+        if (a[0] === y) return {p: a[1], near: a};
+        if (!b) return {p: a[1], near: a};
+        if (b[0] - a[0] > 50) return (y - a[0] <= 15) ? {p: a[1], near: a} : null;   // too long a gap to guess across
         const f = (y - a[0]) / (b[0] - a[0]);
         const p = Math.round(Math.exp(Math.log(a[1]) + f * (Math.log(b[1]) - Math.log(a[1]))));   // steady (compound) growth
         return {p, near: (y - a[0]) <= (b[0] - y) ? a : b};

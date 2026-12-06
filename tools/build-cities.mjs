@@ -59,6 +59,11 @@ if (!ok) { log('No city queries succeeded; keeping the old file.'); process.exit
 const out = [];
 for (const [qid, c] of cities) {
   const pts = [...c.pts].sort((a, b) => a[0] - b[0]);
+  // drop one-off spikes and dips: usually a metro-area figure mixed in with city-proper counts
+  for (let i = 1; i < pts.length - 1; i++) {
+    const r1 = pts[i][1] / pts[i - 1][1], r2 = pts[i][1] / pts[i + 1][1];
+    if ((r1 > 2 && r2 > 2 && pts[i + 1][0] - pts[i - 1][0] < 30) || (r1 < 0.5 && r2 < 0.5 && pts[i + 1][0] - pts[i - 1][0] < 30)) { pts.splice(i, 1); i--; }
+  }
   if (pts.length < 2) continue;                          // need at least two figures to show growth
   out.push([qid, c.name, c.lat, c.lon, pts]);
 }
