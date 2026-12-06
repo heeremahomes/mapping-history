@@ -73,7 +73,7 @@ let dataEvents = [], dataIds = new Set(), wikiBox = [], shownList = [], inYears 
 const win = () => +$('win').value;
 const ours = () => [...window.CURATED, ...Store.memories().map(m => (m.cat = m.cat || 'memory', m))];
 let extraEvents = [], hoverId = null;   // items opened from a connection that aren't in the loaded data
-const allEvents = () => [...ours(), ...dataEvents, ...wikiBox.filter(e => !dataIds.has(e.id)), ...extraEvents.filter(e => !dataIds.has(e.id))];
+const allEvents = () => [...ours(), ...Markers.list(), ...dataEvents, ...wikiBox.filter(e => !dataIds.has(e.id)), ...extraEvents.filter(e => !dataIds.has(e.id))];
 const byId = id => allEvents().find(e => e.id === id);
 const catOn = e => showCat[e.cat || 'milestone'] !== false;
 
@@ -165,7 +165,7 @@ map.on('load', () => {
   map.on('moveend', () => {
     const deep = map.getZoom() >= DEEP_ZOOM;
     if (deep !== lastDeep){ lastDeep = deep; loadData(); }
-    refresh(); loadLocal(); writeHash();
+    refresh(); loadLocal(); writeHash(); Markers.maybeLoad(map);
   });
   // journeys: drawn only while one is selected
   map.addSource('routes', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
@@ -177,6 +177,7 @@ map.on('load', () => {
   Borders.init(map, 'route-lines');
   Borders.update(year); Cities.update(year);
   Cities.init(map, 'route-lines'); Cities.update(year);
+  Markers.onLoad = () => refresh(); Markers.maybeLoad(map);
   // connections: lines and labelled points for whatever is selected
   map.addSource('conn', {type:'geojson', data:{type:'FeatureCollection', features:[]}});
   map.addLayer({id:'conn-spoke', type:'line', source:'conn', filter:['==',['get','role'],'spoke'],
@@ -234,7 +235,7 @@ function refresh(){
     if (!catOn(e)) continue;
     count++;
     if (!near(e)) continue;
-    (e.trust === 'wiki' ? theirs : ourList).push([e, o]);
+    (e.trust === 'wiki' || e.pool ? theirs : ourList).push([e, o]);
   }
   const score = e => ((e.sl || 0) + 1) * (KIND_WEIGHT[e.cat] ?? 1);
   theirs.sort((a, b) => score(b[0]) - score(a[0]));
@@ -251,7 +252,7 @@ function refresh(){
   inYears = count;
   const feats = picked.map(([e, o]) => ({type:'Feature', geometry:{type:'Point', coordinates:[e.lon, e.lat]},
     properties:{id:e.id, t:e.t, y:e.y, trust:e.trust, cat:e.cat || 'milestone', o:+o.toFixed(2),
-      w: e.trust === 'wiki' ? +Math.min(1, Math.log10((e.sl || 1) + 1) / 2.3).toFixed(3) : 0.6, sel: e.id === sel ? 1 : 0}}));
+      w: e.pool ? 0.45 : e.trust === 'wiki' ? +Math.min(1, Math.log10((e.sl || 1) + 1) / 2.3).toFixed(3) : 0.6, sel: e.id === sel ? 1 : 0}}));
   const src = map.getSource && map.getSource('ev');
   if (src) src.setData({type:'FeatureCollection', features:feats});
   // journey lines only draw when a journey (or its traveller) is selected; see showRoute / drawConnections

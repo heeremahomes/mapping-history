@@ -1,6 +1,5 @@
 // Hand-curated events. These carry our own trust levels:
 //   ok = sourced, q = questionable, st = story / memory.
-// Entries marked "Sample" exist only to show how the questionable and story levels look.
 window.CURATED = [
  {id:'gr-hopewell',t:'Hopewell mound builders at the Grand River',y:-100,until:400,when:'c. 2,000 years ago',lat:42.926,lon:-85.712,trust:'ok',type:'Settlement',
   d:'Hopewell people settled near the rapids of the Grand River about two thousand years ago. Burial mounds from this era survive southwest of downtown Grand Rapids, at the Norton Mounds.',
@@ -11,8 +10,8 @@ window.CURATED = [
  {id:'gr-mission',t:'Baptist mission buildings completed',y:1826,lat:42.9665,lon:-85.682,trust:'ok',type:'Building',
   d:'The same year Campau arrived, several Baptist mission buildings were finished in the area.',
   src:[['Encyclopedia.com: Grand Rapids history','https://www.encyclopedia.com/social-sciences/encyclopedias-almanacs-transcripts-and-maps/grand-rapids-history']]},
- {id:'gr-rapids',t:'Sample: how far did the rapids drop?',y:1826,until:1900,lat:42.976,lon:-85.6745,trust:'q',type:'Geography',
-  d:'Sample questionable claim: the rapids are often said to have dropped around 18 feet over about a mile before dams changed the river. No source attached yet, so it stays amber until someone adds one.',src:[]},
+ {id:'gr-rapids',t:'The rapids that named the city',y:1826,until:1900,lat:42.976,lon:-85.6745,trust:'ok',type:'Geography',
+  d:'Grand Rapids grew up beside a mile-long stretch of rocky rapids where the Grand River fell about 16 to 18 feet. Dams built from 1835 on raised the water and drowned the rapids, and the riverbed was cleared and walled in as the city grew.',src:[['Wikipedia: Grand River (Michigan)','https://en.wikipedia.org/wiki/Grand_River_(Michigan)'],['Gander Newsroom: When Grand Rapids lost its rapids','https://gandernewsroom.com/2023/12/20/that-one-time-in-michigan-when-grand-rapids-lost-its-rapids']]},
  {id:'gr-po',t:'Post office opens; the name "Grand Rapids" sticks',y:1832,lat:42.9645,lon:-85.668,trust:'ok',type:'Civic',
   d:'A post office opened in 1832 and the growing settlement took the name Grand Rapids.',
   src:[['SAH Archipedia: Grand Rapids','https://sah-archipedia.org/node/4651']]},
@@ -30,10 +29,8 @@ window.CURATED = [
  {id:'gr-hydro',t:'The country\'s first hydroelectric plant',y:1881,lat:42.9705,lon:-85.6785,trust:'ok',type:'Industry',
   d:'Sources give slightly different firsts: the Public Museum dates the first industrial use of hydroelectric power in the U.S. to July 24, 1880, on William Thompson Powers\' West Side Water Power Canal near Pearl Street; the city and the state chronology date the permanent hydroelectric plant to 1881.',
   src:[['City of Grand Rapids: History','https://www.grandrapidsmi.gov/explore-and-play/history-of-grand-rapids/'],['Grand Rapids Public Museum: GR175','https://www.grpm.org/gr175/'],['Michigan Manual: Chronology of Michigan History','https://www.legislature.mi.gov/documents/2021-2022/michiganmanual/2021-MM-P0003-P0019.pdf']]},
- {id:'gr-blue',t:'Sample: the Blue Bridge built as a railroad bridge',y:1892,lat:42.9645,lon:-85.6738,trust:'q',type:'Building',
-  d:'Sample questionable entry: the pedestrian Blue Bridge is commonly said to have started life as an 1892 railroad bridge. It needs a source before it turns blue.',src:[]},
- {id:'gr-skate',t:'Sample: "Grandpa skated here"',y:1936,lat:42.9618,lon:-85.6752,trust:'st',type:'Memory',by:'Sample contributor',
-  d:'Sample family memory: "My grandfather always said he skated on the frozen river near the bridge the winter he turned twelve." Stories show in pink so nobody mistakes them for checked fact.',src:[]},
+ {id:'gr-blue',t:'The Blue Bridge: built for trains in 1892',y:1892,lat:42.9645,lon:-85.6738,trust:'ok',type:'Building',
+  d:'The Grand Rapids & Indiana Railroad built this truss bridge in 1892, replacing one wrecked by the great log jam of 1883 (earlier bridges stood here from 1868). After trains stopped using it in the 1980s it was sandblasted, given a concrete deck, painted blue and reopened for walkers in 1987.',src:[['Grand Rapids Magazine: Bridging community','https://www.grmag.com/gr-gems/bridging-community/'],['Bridge Michigan: Michigan’s pedestrian bridges','https://bridgemi.com/?p=68555']]},
  {id:'gr-fluor',t:'First US city to fluoridate its water',y:1945,lat:42.9715,lon:-85.6665,trust:'ok',type:'Civic',
   d:'Grand Rapids became the first city in the United States to add fluoride to its drinking water, in 1945.',
   src:[['City of Grand Rapids: History','https://www.grandrapidsmi.gov/explore-and-play/history-of-grand-rapids/']]},
@@ -42,5 +39,8 @@ window.CURATED = [
   src:[['Wikipedia: La Grande Vitesse','https://en.wikipedia.org/wiki/La_Grande_Vitesse']]},
  {id:'gr-ford',t:'Gerald R. Ford Presidential Museum opens',y:1981,lat:42.9685,lon:-85.6775,trust:'ok',type:'Building',
   d:'The Ford Museum opened on the west bank of the Grand River in 1981, honoring the president who grew up in Grand Rapids.',
-  src:[['Wikipedia: Gerald R. Ford Presidential Museum','https://en.wikipedia.org/wiki/Gerald_R._Ford_Presidential_Museum']]}
+  src:[['Wikipedia: Gerald R. Ford Presidential Museum','https://en.wikipedia.org/wiki/Gerald_R._Ford_Presidential_Museum']]},
+ {id:'gr-rapids-2026',t:'Dams come out to bring back the rapids',y:2026,lat:42.9690,lon:-85.6760,trust:'ok',type:'Preservation',
+  d:'On July 1, 2026, crews began removing low-head dams from the Grand River downtown, replacing them with boulder arches and riffles across about 30 acres of river so the water runs over rocks again, as it did when the city was named.',
+  src:[['EcoPortal: Grand Rapids dam removal begins (Oct 2026)','https://www.ecoportal.net/en/?p=42044'],['Wikipedia: Grand River (Michigan)','https://en.wikipedia.org/wiki/Grand_River_(Michigan)']]}
 ];
