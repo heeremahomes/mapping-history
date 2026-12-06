@@ -49,7 +49,7 @@ PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
   const REGIONS = [
     { key: 'michigan', name: 'Michigan', links: { people: 2, default: 0 },
       filter: v => `${v} wdt:P131* wd:Q1166 .` },
-    { key: 'world', name: 'Africa, Asia, Latin America, Canada & Oceania', links: { people: 12, building: 1, place: 1, other: 0 },
+    { key: 'world', name: 'Africa, Asia, Latin America, Canada & Oceania', links: { people: 8, building: 1, place: 1, other: 0 },
       only: ['people', 'building', 'place', 'other'],
       slices: [[-3000, 1799], [1800, 1899], [1900, 1929], [1930, 1959], [1960, 1989], [1990, 2026]],
       countries: [],
