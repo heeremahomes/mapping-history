@@ -1,283 +1,109 @@
-Build started 2026-12-05T16:32:40.196Z
-Previous build: 326929 rows
-  attempt 1 failed: The query was rejected because all 32 threads for processing queries were busy for more than 1000ms (see the runtime parameter `query-queue-max-wait`). Please r
+Build started 2026-12-06T02:27:31.072Z
+Previous build: 335599 rows
 Africa, Asia, Latin America & Oceania: 159 countries
 Querying Famous people born…
-  -3000–1499: 6024 rows
-  1500–1699: 2531 rows
+  -3000–1499: 6035 rows
+  1500–1699: 2530 rows
   1700–1799: 2993 rows
-  1800–1839: 2443 rows
-  1840–1869: 2974 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 3 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
+  1800–1839: 2445 rows
+  1840–1869: 2975 rows
   1870–1894: 4214 rows
   1895–1914: 4808 rows
-  1915–1934: 6479 rows
-  1935–1949: 7078 rows
+  1915–1934: 6477 rows
+  1935–1949: 7080 rows
   1950–1964: 8133 rows
-  1965–1979: 10446 rows
+  attempt 1 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  1965–1979: 10447 rows
   1980–2026: 17684 rows
-  Michigan: 8054 rows
-  Africa, Asia, Latin America & Oceania -3000–1499: 4391 rows
-  Africa, Asia, Latin America & Oceania 1500–1699: 796 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
+  Michigan: 8101 rows
+  Africa, Asia, Latin America & Oceania -3000–1499: 4412 rows
+  Africa, Asia, Latin America & Oceania 1500–1699: 798 rows
   Africa, Asia, Latin America & Oceania 1700–1799: 752 rows
-  Africa, Asia, Latin America & Oceania 1800–1839: 756 rows
+  attempt 1 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  Africa, Asia, Latin America & Oceania 1800–1839: 759 rows
   Africa, Asia, Latin America & Oceania 1840–1869: 1203 rows
-  Africa, Asia, Latin America & Oceania 1870–1894: 2096 rows
+  Africa, Asia, Latin America & Oceania 1870–1894: 2097 rows
   Africa, Asia, Latin America & Oceania 1895–1914: 3190 rows
-  Africa, Asia, Latin America & Oceania 1915–1934: 4853 rows
-  Africa, Asia, Latin America & Oceania 1935–1949: 5729 rows
-  Africa, Asia, Latin America & Oceania 1950–1964: 7550 rows
-  Africa, Asia, Latin America & Oceania 1965–1979: 10541 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: Tried to allocate 250 kB, but only 99957 B were available
-  Africa, Asia, Latin America & Oceania 1980–2026: 23264 rows
-  117703 kept of 148982 rows in 1072.7s
+  Africa, Asia, Latin America & Oceania 1915–1934: 4855 rows
+  Africa, Asia, Latin America & Oceania 1935–1949: 5730 rows
+  Africa, Asia, Latin America & Oceania 1950–1964: 7558 rows
+  Africa, Asia, Latin America & Oceania 1965–1979: 10546 rows
+  Africa, Asia, Latin America & Oceania 1980–2026: 23275 rows
+  117800 kept of 149097 rows in 881.9s
 Querying Odd stories…
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Michigan: 10 rows
-  7630 kept of 7642 rows in 85.8s
+  7630 kept of 7642 rows in 39.3s
 Querying Wars & battles…
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Michigan: 2 rows
-  13891 kept of 15508 rows in 98.5s
+  13891 kept of 15508 rows in 40.5s
 Querying Disasters…
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 3 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Michigan: 15 rows
-  3075 kept of 11459 rows in 132.0s
+  3075 kept of 11459 rows in 40.0s
 Querying Politics & society…
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Michigan: 4 rows
-  706 kept of 2152 rows in 68.0s
+  706 kept of 2152 rows in 36.0s
 Querying Culture & sports…
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Michigan: 7 rows
-  9436 kept of 9589 rows in 57.0s
+  9436 kept of 9589 rows in 37.4s
 Querying Other events…
+  -3000–1499: 2513 rows
   attempt 1 failed: Operation timed out. Last operation: Sort (internal order) on ?item
   attempt 2 failed: Operation timed out. Last operation: Sort (internal order) on ?item
   FAILED: Operation timed out. Last operation: Sort (internal order) on ?item
 Querying Buildings & institutions…
-  -3000–1499: 9535 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
+  -3000–1499: 9536 rows
   1500–1799: 8775 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   1800–1899: 13787 rows
-  1900–1949: 18427 rows
-  1950–1989: 16370 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
+  1900–1949: 18428 rows
+  1950–1989: 16372 rows
   1990–2026: 15475 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Michigan: 1820 rows
   Africa, Asia, Latin America & Oceania -3000–1799: 12944 rows
   Africa, Asia, Latin America & Oceania 1800–1899: 11985 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 3 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Africa, Asia, Latin America & Oceania 1900–1929: 16946 rows
   Africa, Asia, Latin America & Oceania 1930–1959: 15584 rows
-  Africa, Asia, Latin America & Oceania 1960–1989: 19731 rows
-  Africa, Asia, Latin America & Oceania 1990–2026: 34406 rows
-  125528 kept of 195785 rows in 712.8s
+  Africa, Asia, Latin America & Oceania 1960–1989: 19733 rows
+  Africa, Asia, Latin America & Oceania 1990–2026: 34407 rows
+  125535 kept of 195792 rows in 497.1s
 Querying Towns & cities founded…
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   -3000–1499: 7672 rows
   attempt 1 failed: HTTP 429 <html>
 <head><title>429 Too Many Requests</title></head>
 <body>
 <center><h1>429 Too Many Requests</h1></center>
 <hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 3 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 4 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   1500–1799: 15090 rows
-  1800–1899: 14244 rows
+  1800–1899: 14245 rows
   1900–1949: 9011 rows
   1950–1989: 5768 rows
   1990–2026: 2275 rows
   Michigan: 410 rows
-  Africa, Asia, Latin America & Oceania -3000–1799: 2642 rows
-  Africa, Asia, Latin America & Oceania 1800–1899: 2880 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
+  Africa, Asia, Latin America & Oceania -3000–1799: 2641 rows
+  Africa, Asia, Latin America & Oceania 1800–1899: 2881 rows
   Africa, Asia, Latin America & Oceania 1900–1929: 1479 rows
   Africa, Asia, Latin America & Oceania 1930–1959: 3135 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Africa, Asia, Latin America & Oceania 1960–1989: 2247 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
   Africa, Asia, Latin America & Oceania 1990–2026: 2337 rows
-  54511 kept of 69190 rows in 700.5s
+  54513 kept of 69191 rows in 485.0s
 Querying Michigan (sorted into the kinds above)…
   Michigan -3000–1899: 1179 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 2 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  Michigan 1900–1979: 2140 rows
-  attempt 1 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
+  Michigan 1900–1949: 1252 rows
+  Michigan 1950–1979: 888 rows
+  Michigan 1980–1999: 535 rows
+  attempt 1 failed: Operation timed out. Last operation: Sort (internal order) on ?item
   attempt 2 failed: Operation timed out. Last operation: Sort (internal order) on ?item
-  attempt 3 failed: HTTP 429 <html>
-<head><title>429 Too Many Requests</title></head>
-<body>
-<center><h1>429 Too Many Requests</h1></center>
-<hr><center>nginx/1.18.0 (Ubuntu)</
-  attempt 4 failed: Operation timed out. Last operation: Sort (internal order) on ?item
-  1040 kept of 3319 rows in 337.6s
-  Michigan 1980–2026 failed: Operation timed out. Last operation: Sort (internal order) on ?item; keeping earlier data for this category
-  Other events: kept 2041 rows from the previous build
+  Michigan 2000–2026 failed: Operation timed out. Last operation: Sort (internal order) on ?item; keeping earlier data for this category
+  1328 kept of 3854 rows in 299.4s
+  Other events: kept 2015 rows from the previous build
   Michigan (sorted into the kinds above): kept 0 rows from the previous build
-  restored 38 more rows from the previous build (catch-all query failed)
-Wrote 335599 events (253403 deep) in 130 files (22.1 MB).
-By category: {"people":117703,"odd":7667,"war":13891,"disaster":3078,"politics":706,"culture":9450,"building":126395,"place":54596,"other":2113,"other (query)":"2041 kept from previous build","michigan (query)":"1040 + 0 kept from previous build"}
+  restored 46 more rows from the previous build (catch-all query failed)
+Wrote 335975 events (253772 deep) in 130 files (22.2 MB).
+By category: {"people":117807,"odd":7667,"war":13891,"disaster":3079,"politics":706,"culture":9451,"building":126661,"place":54597,"other":2116,"other (query)":"2015 kept from previous build","michigan (query)":"1328 + 0 kept from previous build"}
