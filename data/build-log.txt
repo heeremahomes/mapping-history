@@ -1,109 +1,258 @@
-Build started 2026-12-06T02:27:31.072Z
-Previous build: 335599 rows
-Africa, Asia, Latin America & Oceania: 159 countries
+Build started 2026-12-07T20:51:28.659Z
+Previous build: 335975 rows
+Africa, Asia, Latin America, Canada & Oceania: 160 countries
 Querying Famous people born…
-  -3000–1499: 6035 rows
-  1500–1699: 2530 rows
+  -3000–1499: 6065 rows
+  1500–1699: 2531 rows
   1700–1799: 2993 rows
-  1800–1839: 2445 rows
-  1840–1869: 2975 rows
-  1870–1894: 4214 rows
-  1895–1914: 4808 rows
-  1915–1934: 6477 rows
-  1935–1949: 7080 rows
+  1800–1839: 2446 rows
+  1840–1869: 2974 rows
+  1870–1894: 4223 rows
+  1895–1914: 4807 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  1915–1934: 6475 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  1935–1949: 7079 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
   1950–1964: 8133 rows
-  attempt 1 failed: HTTP 429 <html>
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  1965–1979: 10443 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: HTTP 429 <html>
 <head><title>429 Too Many Requests</title></head>
 <body>
 <center><h1>429 Too Many Requests</h1></center>
 <hr><center>nginx/1.18.0 (Ubuntu)</
-  1965–1979: 10447 rows
-  1980–2026: 17684 rows
-  Michigan: 8101 rows
-  Africa, Asia, Latin America & Oceania -3000–1499: 4412 rows
-  Africa, Asia, Latin America & Oceania 1500–1699: 798 rows
-  Africa, Asia, Latin America & Oceania 1700–1799: 752 rows
-  attempt 1 failed: HTTP 429 <html>
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  1980–2026: 17688 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Michigan: 8289 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: HTTP 429 <html>
 <head><title>429 Too Many Requests</title></head>
 <body>
 <center><h1>429 Too Many Requests</h1></center>
 <hr><center>nginx/1.18.0 (Ubuntu)</
-  Africa, Asia, Latin America & Oceania 1800–1839: 759 rows
-  Africa, Asia, Latin America & Oceania 1840–1869: 1203 rows
-  Africa, Asia, Latin America & Oceania 1870–1894: 2097 rows
-  Africa, Asia, Latin America & Oceania 1895–1914: 3190 rows
-  Africa, Asia, Latin America & Oceania 1915–1934: 4855 rows
-  Africa, Asia, Latin America & Oceania 1935–1949: 5730 rows
-  Africa, Asia, Latin America & Oceania 1950–1964: 7558 rows
-  Africa, Asia, Latin America & Oceania 1965–1979: 10546 rows
-  Africa, Asia, Latin America & Oceania 1980–2026: 23275 rows
-  117800 kept of 149097 rows in 881.9s
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania -3000–1499 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer; keeping earlier data for this category
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1500–1699 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer; keeping earlier data for this category
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1700–1799: 1288 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1800–1839: 1400 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1840–1869: 2325 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1870–1894: 4273 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1895–1914: 6197 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1915–1934: 10069 rows
+  Africa, Asia, Latin America, Canada & Oceania 1935–1949: 11858 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1950–1964: 16105 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1965–1979: 21863 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Africa, Asia, Latin America, Canada & Oceania 1980–2026 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer; keeping earlier data for this category
+  135428 kept of 159524 rows in 4534.0s
 Querying Odd stories…
-  Michigan: 10 rows
-  7630 kept of 7642 rows in 39.3s
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Michigan failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer; keeping earlier data for this category
+  7597 kept of 7599 rows in 455.2s
 Querying Wars & battles…
-  Michigan: 2 rows
-  13891 kept of 15508 rows in 40.5s
-Querying Disasters…
-  Michigan: 15 rows
-  3075 kept of 11459 rows in 40.0s
-Querying Politics & society…
-  Michigan: 4 rows
-  706 kept of 2152 rows in 36.0s
-Querying Culture & sports…
-  Michigan: 7 rows
-  9436 kept of 9589 rows in 37.4s
-Querying Other events…
-  -3000–1499: 2513 rows
-  attempt 1 failed: Operation timed out. Last operation: Sort (internal order) on ?item
-  attempt 2 failed: Operation timed out. Last operation: Sort (internal order) on ?item
-  FAILED: Operation timed out. Last operation: Sort (internal order) on ?item
-Querying Buildings & institutions…
-  -3000–1499: 9536 rows
-  1500–1799: 8775 rows
-  1800–1899: 13787 rows
-  1900–1949: 18428 rows
-  1950–1989: 16372 rows
-  1990–2026: 15475 rows
-  Michigan: 1820 rows
-  Africa, Asia, Latin America & Oceania -3000–1799: 12944 rows
-  Africa, Asia, Latin America & Oceania 1800–1899: 11985 rows
-  Africa, Asia, Latin America & Oceania 1900–1929: 16946 rows
-  Africa, Asia, Latin America & Oceania 1930–1959: 15584 rows
-  Africa, Asia, Latin America & Oceania 1960–1989: 19733 rows
-  Africa, Asia, Latin America & Oceania 1990–2026: 34407 rows
-  125535 kept of 195792 rows in 497.1s
-Querying Towns & cities founded…
-  -3000–1499: 7672 rows
-  attempt 1 failed: HTTP 429 <html>
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: HTTP 429 <html>
 <head><title>429 Too Many Requests</title></head>
 <body>
 <center><h1>429 Too Many Requests</h1></center>
 <hr><center>nginx/1.18.0 (Ubuntu)</
-  1500–1799: 15090 rows
-  1800–1899: 14245 rows
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  FAILED: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+Querying Disasters…
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Michigan failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer; keeping earlier data for this category
+  4451 kept of 11409 rows in 1795.3s
+Querying Politics & society…
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 5 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  Michigan failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</; keeping earlier data for this category
+  724 kept of 2148 rows in 691.8s
+Querying Culture & sports…
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Michigan: 7 rows
+  9439 kept of 9590 rows in 231.2s
+Querying Other events…
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  -3000–1499: 2513 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: Operation timed out. Last operation: Sort (internal order) on ?item
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  FAILED: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+Querying Buildings & institutions…
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  -3000–1499: 9537 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  1500–1799: 8780 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 5 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  FAILED: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+Querying Towns & cities founded…
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  -3000–1499: 7672 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  1500–1799: 15089 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  1800–1899: 14247 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
   1900–1949: 9011 rows
-  1950–1989: 5768 rows
-  1990–2026: 2275 rows
-  Michigan: 410 rows
-  Africa, Asia, Latin America & Oceania -3000–1799: 2641 rows
-  Africa, Asia, Latin America & Oceania 1800–1899: 2881 rows
-  Africa, Asia, Latin America & Oceania 1900–1929: 1479 rows
-  Africa, Asia, Latin America & Oceania 1930–1959: 3135 rows
-  Africa, Asia, Latin America & Oceania 1960–1989: 2247 rows
-  Africa, Asia, Latin America & Oceania 1990–2026: 2337 rows
-  54513 kept of 69191 rows in 485.0s
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  FAILED: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
 Querying Michigan (sorted into the kinds above)…
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
   Michigan -3000–1899: 1179 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
   Michigan 1900–1949: 1252 rows
-  Michigan 1950–1979: 888 rows
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 3 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 4 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
+  attempt 5 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  Michigan 1950–1979 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</; keeping earlier data for this category
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 30s of query time per 60s (see the runtime parameters `client-query-t
   Michigan 1980–1999: 535 rows
-  attempt 1 failed: Operation timed out. Last operation: Sort (internal order) on ?item
-  attempt 2 failed: Operation timed out. Last operation: Sort (internal order) on ?item
-  Michigan 2000–2026 failed: Operation timed out. Last operation: Sort (internal order) on ?item; keeping earlier data for this category
-  1328 kept of 3854 rows in 299.4s
-  Other events: kept 2015 rows from the previous build
+  attempt 1 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 2 failed: HTTP 429 <html>
+<head><title>429 Too Many Requests</title></head>
+<body>
+<center><h1>429 Too Many Requests</h1></center>
+<hr><center>nginx/1.18.0 (Ubuntu)</
+  attempt 3 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  attempt 4 failed: Operation timed out. Last operation: Sort (internal order) on ?item
+  attempt 5 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer
+  Michigan 2000–2026 failed: The query was rejected because the queries from auto-b262b365 have used up their budget of 600s of query time per 3600s (see the runtime parameters `client-quer; keeping earlier data for this category
+  2208 kept of 2966 rows in 860.7s
+  Famous people born: kept 17605 rows from the previous build
+  Wars & battles: kept 12497 rows from the previous build
+  Odd stories: kept 73 rows from the previous build
+  Disasters: kept 1 rows from the previous build
+  Other events: kept 2045 rows from the previous build
+  Politics & society: kept 0 rows from the previous build
+  Buildings & institutions: kept 124938 rows from the previous build
+  Towns & cities founded: kept 54193 rows from the previous build
   Michigan (sorted into the kinds above): kept 0 rows from the previous build
-  restored 46 more rows from the previous build (catch-all query failed)
-Wrote 335975 events (253772 deep) in 130 files (22.2 MB).
-By category: {"people":117807,"odd":7667,"war":13891,"disaster":3079,"politics":706,"culture":9451,"building":126661,"place":54597,"other":2116,"other (query)":"2015 kept from previous build","michigan (query)":"1328 + 0 kept from previous build"}
+  restored 8 more rows from the previous build (catch-all query failed)
+Wrote 371207 events (288978 deep) in 130 files (24.2 MB).
+By category: {"people":153033,"odd":7670,"disaster":4455,"politics":726,"culture":9467,"building":126513,"place":54615,"other":2227,"war":12501,"people (query)":"135428 + 17605 kept from previous build","odd (query)":"7597 + 73 kept from previous build","war (query)":"12497 kept from previous build","disaster (query)":"4451 + 1 kept from previous build","politics (query)":"724 + 0 kept from previous build","other (query)":"2045 kept from previous build","building (query)":"124938 kept from previous build","place (query)":"54193 kept from previous build","michigan (query)":"2208 + 0 kept from previous build"}
